@@ -19,18 +19,20 @@ function buildParamsFromMeta(
   optional: string[],
   existing: ParamEntry[]
 ): ParamEntry[] {
-  const valueMap = new Map(existing.map((p) => [p.key, p.value]));
+  const valueMap = new Map(existing.map((p) => [p.key, p]));
   const customParams = existing.filter((p) => p.kind === 'custom');
 
   const metaParams: ParamEntry[] = [
     ...required.map((key) => ({
       key,
-      value: valueMap.get(key) ?? '',
+      value: valueMap.get(key)?.value ?? '',
+      valueType: valueMap.get(key)?.valueType,
       kind: 'required' as const,
     })),
     ...optional.map((key) => ({
       key,
-      value: valueMap.get(key) ?? '',
+      value: valueMap.get(key)?.value ?? '',
+      valueType: valueMap.get(key)?.valueType,
       kind: 'optional' as const,
     })),
   ];
@@ -111,6 +113,14 @@ export function GeneratePage() {
       return;
     }
 
+    let parameters: Record<string, unknown> | undefined;
+    try {
+      parameters = paramsToRecord(params);
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : 'Некорректные параметры');
+      return;
+    }
+
     if (mode === 'script') {
       if (!scriptId) {
         toast.error('Выберите скрипт');
@@ -119,7 +129,7 @@ export function GeneratePage() {
       const res = await generateMutation.mutateAsync({
         scriptId: Number(scriptId),
         quantity,
-        parameters: paramsToRecord(params),
+        parameters,
       });
       if (res.data?.codes) setResults(res.data.codes);
       else if (res.data?.error) toast.error(res.data.error);
@@ -131,7 +141,7 @@ export function GeneratePage() {
       const res = await executeMutation.mutateAsync({
         scriptCode: customCode,
         quantity,
-        parameters: paramsToRecord(params),
+        parameters,
       });
       if (res.data?.codes) setResults(res.data.codes);
       else if (res.data?.error) toast.error(res.data.error);

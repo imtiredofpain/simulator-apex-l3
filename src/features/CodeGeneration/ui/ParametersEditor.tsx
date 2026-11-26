@@ -7,6 +7,7 @@ import { Plus, Trash2 } from 'lucide-react';
 export interface ParamEntry {
   key: string;
   value: string;
+  valueType?: 'string' | 'json';
   kind?: 'required' | 'optional' | 'custom';
 }
 
@@ -19,11 +20,15 @@ export function paramsToRecord(params: ParamEntry[]): Record<string, unknown> | 
   const filled = params.filter((p) => p.key.trim());
   if (filled.length === 0) return undefined;
   const record: Record<string, unknown> = {};
-  for (const { key, value } of filled) {
+  for (const { key, value, valueType = 'string' } of filled) {
+    if (valueType === 'string') {
+      record[key] = value;
+      continue;
+    }
     try {
       record[key] = JSON.parse(value);
     } catch {
-      record[key] = value;
+      throw new Error(`Параметр «${key}»: введите корректный JSON.`);
     }
   }
   return record;
@@ -38,9 +43,9 @@ export function ParametersEditor({ params, onChange }: ParametersEditorProps) {
     onChange(params.filter((_, i) => i !== index));
   };
 
-  const updateParam = (index: number, field: 'key' | 'value', val: string) => {
+  const updateParam = (index: number, changes: Partial<ParamEntry>) => {
     const next = params.map((p, i) =>
-      i === index ? { ...p, [field]: val } : p
+      i === index ? { ...p, ...changes } : p
     );
     onChange(next);
   };
@@ -63,6 +68,11 @@ export function ParametersEditor({ params, onChange }: ParametersEditorProps) {
         </Button>
       </div>
 
+      <p className="text-xs text-muted-foreground">
+        GLN, GTIN, номера линий и даты вводите как строки, без кавычек.
+        Для чисел, логических значений, массивов и объектов выберите JSON.
+      </p>
+
       {params.length === 0 && (
         <span className="text-sm text-muted-foreground">Нет параметров</span>
       )}
@@ -73,16 +83,27 @@ export function ParametersEditor({ params, onChange }: ParametersEditorProps) {
           <Input
             placeholder="Ключ"
             value={param.key}
-            onChange={(e) => updateParam(index, 'key', e.target.value)}
+            onChange={(e) => updateParam(index, { key: e.target.value })}
             className="flex-1"
             readOnly={param.kind === 'required' || param.kind === 'optional'}
           />
           <Input
             placeholder="Значение"
             value={param.value}
-            onChange={(e) => updateParam(index, 'value', e.target.value)}
+            onChange={(e) => updateParam(index, { value: e.target.value })}
             className="flex-1"
           />
+          <select
+            aria-label={`Тип значения ${param.key || 'параметра'}`}
+            value={param.valueType ?? 'string'}
+            onChange={(e) => updateParam(index, {
+              valueType: e.target.value === 'json' ? 'json' : 'string',
+            })}
+            className="h-9 rounded-md border border-input bg-background px-2 text-sm"
+          >
+            <option value="string">Строка</option>
+            <option value="json">JSON</option>
+          </select>
           <Button
             variant="ghost"
             size="icon"

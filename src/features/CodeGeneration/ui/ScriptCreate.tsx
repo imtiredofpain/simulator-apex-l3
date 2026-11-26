@@ -9,6 +9,7 @@ import { useState, useCallback, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useMutationExecute } from '../hooks/useMutationExecute';
 import { endpoints, http } from '@shared/api/endpoints';
+import extractApiError from '@shared/api/extractApiError';
 import { toast } from 'sonner';
 import { PATHS } from '@shared/config/pathRoute';
 import type { ScriptDto } from '../types';
@@ -58,6 +59,7 @@ export function ScriptCreate() {
         const metaParams: ParamEntry[] = allKeys.map(({ key, kind }) => ({
           key,
           value: existing.get(key)?.value ?? '',
+          valueType: existing.get(key)?.valueType,
           kind,
         }));
 
@@ -86,6 +88,7 @@ export function ScriptCreate() {
       return;
     }
 
+    setTestResults([]);
     try {
       const res = await executeMutation.mutateAsync({
         scriptCode,
@@ -98,8 +101,10 @@ export function ScriptCreate() {
       } else if (res.data?.error) {
         toast.error(res.data.error);
       }
-    } catch {
-      toast.error('Ошибка выполнения скрипта');
+    } catch (error) {
+      toast.error('Ошибка выполнения скрипта', {
+        description: extractApiError(error).message,
+      });
     }
   }, [scriptCode, testQuantity, testParams, executeMutation]);
 

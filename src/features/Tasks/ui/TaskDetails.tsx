@@ -204,14 +204,14 @@ function DetailItem({
   return (
     <div
       className={cn(
-        "min-w-0 rounded-xl border border-border/60 bg-muted/15 p-3",
+        "flex min-w-0 items-center justify-between gap-4 rounded-xl border border-border/60 bg-muted/15 px-4 py-3",
         className,
       )}
     >
-      <div className="text-xs text-muted-foreground">{label}</div>
+      <div className="min-w-0 text-sm text-muted-foreground">{label}</div>
       <div
         className={cn(
-          "mt-1.5 min-h-5 break-words text-sm font-medium",
+          "shrink-0 text-sm font-medium",
           mono && "font-mono text-xs",
         )}
       >
@@ -554,14 +554,10 @@ function SettingsTab({
         description="Флаги автоматического выполнения этапов задания"
         icon={<Settings2 className="size-5" />}
       >
-        <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+        <div className="grid gap-3 sm:grid-cols-1 xl:grid-cols-1">
           <DetailItem
             label="Автоматический выпуск"
             value={booleanValue(job.autoRelease)}
-          />
-          <DetailItem
-            label="Частичное освобождение резерва"
-            value={booleanValue(job.partialReserveRelease)}
           />
           <DetailItem
             label="Автоматическая отправка на линию"
@@ -575,28 +571,40 @@ function SettingsTab({
         description="Правила вычисления производственной даты для кодов"
         icon={<Clock3 className="size-5" />}
       >
-        <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+        <div className="grid gap-3 sm:grid-cols-1 xl:grid-cols-1">
           <DetailItem
             label="Расчёт даты производства"
             value={enumLabel(productionDateTypes, production.calculationMethod)}
           />
-          <DetailItem
-            label="Фиксированная дата"
-            value={formatDateTime(
-              typeof production.fixedProductionDate === "string"
-                ? production.fixedProductionDate
-                : null,
-            )}
-          />
-          <DetailItem
-            label="Величина сдвига"
-            value={displayValue(shiftAmount)}
-          />
-          <DetailItem
-            label="Единица сдвига"
-            value={enumLabel(timeUnits, shiftUnit)}
-          />
+
+          {production.calculationMethod !== 0 && (
+            <>
+              <DetailItem
+                label="Фиксированная дата"
+                value={formatDateTime(
+                  typeof production.fixedProductionDate === "string"
+                    ? production.fixedProductionDate
+                    : null,
+                )}
+              />
+
+              {production.calculationMethod === 1 && (
+                <>
+                  <DetailItem
+                    label="Величина сдвига"
+                    value={displayValue(shiftAmount)}
+                  />
+
+                  <DetailItem
+                    label="Единица сдвига"
+                    value={enumLabel(timeUnits, shiftUnit)}
+                  />
+                </>
+              )}
+            </>
+          )}
         </div>
+
         <DynamicFields data={production} exclude={productionKeys} />
       </Section>
 
@@ -605,7 +613,7 @@ function SettingsTab({
         description="Условия и расписание промежуточной отчётности"
         icon={<FileText className="size-5" />}
       >
-        <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+        <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-2">
           <DetailItem
             label="Формировать частичные отчёты"
             value={booleanValue(partial.use)}

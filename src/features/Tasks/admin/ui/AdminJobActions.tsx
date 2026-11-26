@@ -1,7 +1,7 @@
-import { useState } from 'react';
-import { Bug, ChevronDown, RotateCcw, ShieldAlert } from 'lucide-react';
-import { toast } from 'sonner';
-import { Button } from '@shared/components/ui/button';
+import { useState } from "react";
+import { Bug, ChevronDown, RotateCcw, ShieldAlert } from "lucide-react";
+import { toast } from "sonner";
+import { Button } from "@shared/components/ui/button";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -9,7 +9,7 @@ import {
   DropdownMenuLabel,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
-} from '@shared/components/ui/dropdown-menu';
+} from "@shared/components/ui/dropdown-menu";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -19,7 +19,7 @@ import {
   AlertDialogFooter,
   AlertDialogHeader,
   AlertDialogTitle,
-} from '@shared/components/ui/alert-dialog';
+} from "@shared/components/ui/alert-dialog";
 import {
   Dialog,
   DialogContent,
@@ -27,18 +27,18 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from '@shared/components/ui/dialog';
+} from "@shared/components/ui/dialog";
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from '@shared/components/ui/select';
-import { Label } from '@shared/components/ui/label';
-import { Textarea } from '@shared/components/ui/textarea';
-import extractApiError from '@shared/api/extractApiError';
-import type { ApiEnvelope } from '@shared/api/contracts';
+} from "@shared/components/ui/select";
+import { Label } from "@shared/components/ui/label";
+import { Textarea } from "@shared/components/ui/textarea";
+import extractApiError from "@shared/api/extractApiError";
+import type { ApiEnvelope } from "@shared/api/contracts";
 import {
   useAdminJobStatuses,
   useForceAdminJobStatus,
@@ -49,68 +49,68 @@ import {
   useSimulateAdminJobAggregation,
   useSimulateAdminJobCodesFromL2,
   useSimulateAdminJobL2Aggregation,
-} from '../hooks';
+} from "../hooks";
 import type {
   AdminJobId,
   ResetAdminJobReportingResult,
   SimulateAggregationResult,
   SimulateCodesFromL2Result,
   SimulateL2AggregationResult,
-} from '../types';
+} from "../types";
 
 type AdminCommand =
-  | 'retry'
-  | 'reset'
-  | 'reset-codes'
-  | 'reset-reporting'
-  | 'simulate-codes'
-  | 'simulate-aggregation'
-  | 'simulate-l2-aggregation';
+  | "retry"
+  | "reset"
+  | "reset-codes"
+  | "reset-reporting"
+  | "simulate-codes"
+  | "simulate-aggregation"
+  | "simulate-l2-aggregation";
 
 const commandText: Record<
   AdminCommand,
   { title: string; description: string; confirm: string }
 > = {
   retry: {
-    title: 'Повторить обработку задания',
-    description: 'Задание будет поставлено в очередь на повторную обработку.',
-    confirm: 'Повторить',
+    title: "Повторить обработку задания",
+    description: "Задание будет поставлено в очередь на повторную обработку.",
+    confirm: "Повторить",
   },
   reset: {
-    title: 'Сбросить задание',
+    title: "Сбросить задание",
     description:
-      'Статус задания будет сброшен в «Черновик», а ошибка и время повторной попытки — очищены.',
-    confirm: 'Сбросить',
+      "Статус задания будет сброшен в «Черновик», а ошибка и время повторной попытки — очищены.",
+    confirm: "Сбросить",
   },
-  'reset-codes': {
-    title: 'Сбросить коды от L2',
+  "reset-codes": {
+    title: "Сбросить коды от L2",
     description:
-      'У упаковок будут очищены флаги получения и обработки кодов, а статус задания изменится на «Отправлено».',
-    confirm: 'Сбросить коды',
+      "У упаковок будут очищены флаги получения и обработки кодов, а статус задания изменится на «Отправлено».",
+    confirm: "Сбросить коды",
   },
-  'reset-reporting': {
-    title: 'Сбросить отчётность',
+  "reset-reporting": {
+    title: "Сбросить отчётность",
     description:
-      'У упаковок будут сброшены флаги отчётности, связанные документы удалены, а статус задания изменится на «В работе».',
-    confirm: 'Сбросить отчётность',
+      "У упаковок будут сброшены флаги отчётности, связанные документы удалены, а статус задания изменится на «В работе».",
+    confirm: "Сбросить отчётность",
   },
-  'simulate-codes': {
-    title: 'Симулировать получение кодов от L2',
+  "simulate-codes": {
+    title: "Симулировать получение кодов от L2",
     description:
-      'Упаковкам будут установлены флаги Fill, SentToPrint, Read и Confirmed, а статус задания изменится на Downloading.',
-    confirm: 'Запустить симуляцию',
+      "Упаковкам будут установлены флаги Fill, SentToPrint, Read и Confirmed, а статус задания изменится на Downloading.",
+    confirm: "Запустить симуляцию",
   },
-  'simulate-aggregation': {
-    title: 'Симулировать агрегацию',
+  "simulate-aggregation": {
+    title: "Симулировать агрегацию",
     description:
-      'Backend построит связи ParentId и установит признак Aggregated у упаковок задания.',
-    confirm: 'Запустить симуляцию',
+      "Backend построит связи ParentId и установит признак Aggregated у упаковок задания.",
+    confirm: "Запустить симуляцию",
   },
-  'simulate-l2-aggregation': {
-    title: 'Симулировать агрегацию L2',
+  "simulate-l2-aggregation": {
+    title: "Симулировать агрегацию L2",
     description:
-      'Backend назначит связи ParentId и установит признаки Packaged и Aggregated по алгоритму L2.',
-    confirm: 'Запустить симуляцию',
+      "Backend назначит связи ParentId и установит признаки Packaged и Aggregated по алгоритму L2.",
+    confirm: "Запустить симуляцию",
   },
 };
 
@@ -174,32 +174,32 @@ function DebugCommandResult({
   command: AdminCommand;
   data: unknown;
 }) {
-  if (command === 'reset-codes') {
+  if (command === "reset-codes") {
     return <Metrics items={[["Сброшено упаковок", Number(data)]]} />;
   }
 
-  if (command === 'reset-reporting') {
+  if (command === "reset-reporting") {
     const result = data as ResetAdminJobReportingResult;
     return (
       <Metrics
         items={[
-          ['Сброшено упаковок', result.packsReset],
-          ['Удалено документов', result.documentsDeleted],
+          ["Сброшено упаковок", result.packsReset],
+          ["Удалено документов", result.documentsDeleted],
         ]}
       />
     );
   }
 
-  if (command === 'simulate-codes') {
+  if (command === "simulate-codes") {
     const result = data as SimulateCodesFromL2Result;
     return (
       <div className="space-y-3">
         <Metrics
           items={[
-            ['Всего упаковок', result.totalPacks],
-            ['Обновлено', result.updatedPacks],
-            ['Пропущено', result.skippedPacks],
-            ['Новый статус', result.newJobStatus],
+            ["Всего упаковок", result.totalPacks],
+            ["Обновлено", result.updatedPacks],
+            ["Пропущено", result.skippedPacks],
+            ["Новый статус", result.newJobStatus],
           ]}
         />
         <Counters title="Обновлено по уровням" values={result.updatedByLevel} />
@@ -207,14 +207,14 @@ function DebugCommandResult({
     );
   }
 
-  if (command === 'simulate-aggregation') {
+  if (command === "simulate-aggregation") {
     const result = data as SimulateAggregationResult;
     return (
       <div className="space-y-3">
         <Metrics
           items={[
-            ['Всего упаковок', result.totalPacks],
-            ['Агрегировано', result.aggregatedPacks],
+            ["Всего упаковок", result.totalPacks],
+            ["Агрегировано", result.aggregatedPacks],
           ]}
         />
         <Counters title="Родители по уровням" values={result.parentsByLevel} />
@@ -224,14 +224,14 @@ function DebugCommandResult({
     );
   }
 
-  if (command === 'simulate-l2-aggregation') {
+  if (command === "simulate-l2-aggregation") {
     const result = data as SimulateL2AggregationResult;
     return (
       <div className="space-y-3">
         <Metrics
           items={[
-            ['Всего упаковок', result.totalPacks],
-            ['Агрегировано', result.aggregatedPacks],
+            ["Всего упаковок", result.totalPacks],
+            ["Агрегировано", result.aggregatedPacks],
           ]}
         />
         <div className="space-y-2">
@@ -239,7 +239,7 @@ function DebugCommandResult({
             <div key={name} className="rounded-md border p-3 text-sm">
               <div className="mb-2 font-medium">Уровень {level.level}</div>
               <div className="grid gap-1 text-muted-foreground sm:grid-cols-2">
-                <span>Родительский уровень: {level.parentLevel ?? '—'}</span>
+                <span>Родительский уровень: {level.parentLevel ?? "—"}</span>
                 <span>Родителей: {level.parentCount}</span>
                 <span>Назначено дочерних: {level.childrenAssigned}</span>
                 <span>Вместимость: {level.capacity}</span>
@@ -267,8 +267,8 @@ export function AdminJobActions({
 }: AdminJobActionsProps) {
   const [command, setCommand] = useState<AdminCommand | null>(null);
   const [forceStatusOpen, setForceStatusOpen] = useState(false);
-  const [targetStatus, setTargetStatus] = useState('');
-  const [comment, setComment] = useState('');
+  const [targetStatus, setTargetStatus] = useState("");
+  const [comment, setComment] = useState("");
   const [result, setResult] = useState<{
     command: AdminCommand;
     title: string;
@@ -297,7 +297,7 @@ export function AdminJobActions({
 
   const showSuccess = (
     completedCommand: AdminCommand,
-    response: ApiEnvelope<unknown>
+    response: ApiEnvelope<unknown>,
   ) => {
     const title = commandText[completedCommand].title;
     toast.success(title);
@@ -308,7 +308,7 @@ export function AdminJobActions({
 
   const showError = (error: unknown) => {
     const apiError = extractApiError(error);
-    toast.error('Административная операция не выполнена', {
+    toast.error("Административная операция не выполнена", {
       description: apiError.message,
     });
   };
@@ -319,25 +319,25 @@ export function AdminJobActions({
     try {
       let response: ApiEnvelope<unknown>;
       switch (command) {
-        case 'retry':
+        case "retry":
           response = await retry.mutateAsync(jobId);
           break;
-        case 'reset':
+        case "reset":
           response = await reset.mutateAsync(jobId);
           break;
-        case 'reset-codes':
+        case "reset-codes":
           response = await resetCodes.mutateAsync(jobId);
           break;
-        case 'reset-reporting':
+        case "reset-reporting":
           response = await resetReporting.mutateAsync(jobId);
           break;
-        case 'simulate-codes':
+        case "simulate-codes":
           response = await simulateCodes.mutateAsync(jobId);
           break;
-        case 'simulate-aggregation':
+        case "simulate-aggregation":
           response = await simulateAggregation.mutateAsync(jobId);
           break;
-        case 'simulate-l2-aggregation':
+        case "simulate-l2-aggregation":
           response = await simulateL2Aggregation.mutateAsync(jobId);
           break;
       }
@@ -350,7 +350,7 @@ export function AdminJobActions({
   };
 
   const applyForcedStatus = async () => {
-    if (targetStatus === '') return;
+    if (targetStatus === "") return;
 
     try {
       await forceStatus.mutateAsync({
@@ -360,9 +360,9 @@ export function AdminJobActions({
           comment: comment.trim() || undefined,
         },
       });
-      toast.success('Статус задания изменён');
+      toast.success("Статус задания изменён");
       setForceStatusOpen(false);
-      setComment('');
+      setComment("");
     } catch (error) {
       showError(error);
     }
@@ -380,48 +380,46 @@ export function AdminJobActions({
             <ChevronDown />
           </Button>
         </DropdownMenuTrigger>
-        <DropdownMenuContent align="end" className="min-w-72">
+        <DropdownMenuContent align="center" className="min-w-72">
           <DropdownMenuLabel>Операции с заданием</DropdownMenuLabel>
-          <DropdownMenuItem onSelect={() => setCommand('retry')}>
+          <DropdownMenuItem onSelect={() => setCommand("retry")}>
             <RotateCcw />
             Повторить обработку
           </DropdownMenuItem>
           <DropdownMenuItem
             onSelect={() => {
-              setTargetStatus('');
+              setTargetStatus("");
               setForceStatusOpen(true);
             }}
           >
             <ShieldAlert />
             Установить статус вручную
           </DropdownMenuItem>
-          <DropdownMenuItem onSelect={() => setCommand('reset')}>
+          <DropdownMenuItem onSelect={() => setCommand("reset")}>
             <RotateCcw />
             Сбросить в черновик
           </DropdownMenuItem>
 
           <DropdownMenuSeparator />
           <DropdownMenuLabel>Диагностика</DropdownMenuLabel>
-          <DropdownMenuItem onSelect={() => setCommand('reset-codes')}>
+          <DropdownMenuItem onSelect={() => setCommand("reset-codes")}>
             <Bug />
             Сбросить коды от L2
           </DropdownMenuItem>
-          <DropdownMenuItem onSelect={() => setCommand('reset-reporting')}>
+          <DropdownMenuItem onSelect={() => setCommand("reset-reporting")}>
             <Bug />
             Сбросить отчётность
           </DropdownMenuItem>
-          <DropdownMenuItem onSelect={() => setCommand('simulate-codes')}>
+          <DropdownMenuItem onSelect={() => setCommand("simulate-codes")}>
             <Bug />
             Симулировать коды от L2
           </DropdownMenuItem>
-          <DropdownMenuItem
-            onSelect={() => setCommand('simulate-aggregation')}
-          >
+          <DropdownMenuItem onSelect={() => setCommand("simulate-aggregation")}>
             <Bug />
             Симулировать агрегацию
           </DropdownMenuItem>
           <DropdownMenuItem
-            onSelect={() => setCommand('simulate-l2-aggregation')}
+            onSelect={() => setCommand("simulate-l2-aggregation")}
           >
             <Bug />
             Симулировать агрегацию L2
@@ -436,10 +434,10 @@ export function AdminJobActions({
         <AlertDialogContent>
           <AlertDialogHeader>
             <AlertDialogTitle>
-              {command ? commandText[command].title : ''}
+              {command ? commandText[command].title : ""}
             </AlertDialogTitle>
             <AlertDialogDescription>
-              {command ? commandText[command].description : ''}
+              {command ? commandText[command].description : ""}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
@@ -452,10 +450,10 @@ export function AdminJobActions({
               }}
             >
               {isPending
-                ? 'Выполнение…'
+                ? "Выполнение…"
                 : command
                   ? commandText[command].confirm
-                  : 'Выполнить'}
+                  : "Выполнить"}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
@@ -464,7 +462,9 @@ export function AdminJobActions({
       <Dialog open={forceStatusOpen} onOpenChange={setForceStatusOpen}>
         <DialogContent className="gap-0 overflow-hidden p-0 sm:max-w-lg">
           <DialogHeader className="border-b bg-muted/30 px-6 py-5">
-            <DialogTitle className="text-lg">Изменить статус задания</DialogTitle>
+            <DialogTitle className="text-lg">
+              Изменить статус задания
+            </DialogTitle>
             <DialogDescription>
               Укажите статус, который нужно установить вручную.
             </DialogDescription>
@@ -477,7 +477,9 @@ export function AdminJobActions({
               </div>
               <div className="mt-1 text-base font-medium">
                 {statusItems.find((status) => status.value === currentStatus)
-                  ?.description ?? currentStatus ?? '—'}
+                  ?.description ??
+                  currentStatus ??
+                  "—"}
               </div>
             </div>
             <div className="grid gap-2">
@@ -506,7 +508,8 @@ export function AdminJobActions({
 
             <div className="grid gap-2">
               <Label htmlFor="admin-job-comment">
-                Комментарий <span className="text-muted-foreground">(необязательно)</span>
+                Комментарий{" "}
+                <span className="text-muted-foreground">(необязательно)</span>
               </Label>
               <Textarea
                 id="admin-job-comment"
@@ -528,9 +531,9 @@ export function AdminJobActions({
             </Button>
             <Button
               onClick={() => void applyForcedStatus()}
-              disabled={targetStatus === '' || isPending}
+              disabled={targetStatus === "" || isPending}
             >
-              {isPending ? 'Сохранение…' : 'Установить статус'}
+              {isPending ? "Сохранение…" : "Установить статус"}
             </Button>
           </DialogFooter>
         </DialogContent>
@@ -546,10 +549,7 @@ export function AdminJobActions({
           </DialogHeader>
           {result && (
             <>
-              <DebugCommandResult
-                command={result.command}
-                data={result.data}
-              />
+              <DebugCommandResult command={result.command} data={result.data} />
               <details className="rounded-md border p-3">
                 <summary className="cursor-pointer text-sm font-medium">
                   Технический ответ

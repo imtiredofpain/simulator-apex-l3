@@ -1,45 +1,45 @@
-import { endpoints, http } from '@shared/api/endpoints';
-import { useQuery } from '@tanstack/react-query';
+import { endpoints, http } from "@shared/api/endpoints";
+import { useQuery } from "@tanstack/react-query";
 import {
   createTasksColumns,
   TaskSelectionProvider,
-} from '../models/TasksColums.tsx';
-import { EntityList } from '@shared/components/EntityList';
-import { useNavigate } from 'react-router-dom';
-import { PATHS } from '@shared/config/pathRoute';
-import { memo, useMemo, useState } from 'react';
-import type { LineDto } from '@features/Lines/types.ts';
-import type { MaterialDto } from '@features/Materials/types.ts';
-import { apiClientInn } from '@shared/api/httpInn.ts';
-import type { PackageDto } from '@features/Packages/types.ts';
-import type { EnumsUnits } from '@shared/api/hooks/enums/types.ts';
-import type { ApiEnvelope, ApiPagedEnvelope } from '@shared/api/contracts';
+} from "../models/TasksColums.tsx";
+import { EntityList } from "@shared/components/EntityList";
+import { useNavigate } from "react-router-dom";
+import { PATHS } from "@shared/config/pathRoute";
+import { memo, useMemo, useState } from "react";
+import type { LineDto } from "@features/Lines/types.ts";
+import type { MaterialDto } from "@features/Materials/types.ts";
+import { apiClientInn } from "@shared/api/httpInn.ts";
+import type { PackageDto } from "@features/Packages/types.ts";
+import type { EnumsUnits } from "@shared/api/hooks/enums/types.ts";
+import type { ApiEnvelope, ApiPagedEnvelope } from "@shared/api/contracts";
 import {
   AdminJobBulkActions,
   AdminJobListFilters,
   AdminJobsToolbar,
-} from '../admin/ui';
+} from "../admin/ui";
 import type {
   AdminJobDto,
   AdminJobFilterRequest,
   AdminJobId,
   AdminJobStatus,
-} from '../admin/types';
-import { Button } from '@shared/components/ui/button';
+} from "../admin/types";
+import { Button } from "@shared/components/ui/button";
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from '@shared/components/ui/select';
-import { ChevronLeft, ChevronRight } from 'lucide-react';
+} from "@shared/components/ui/select";
+import { ChevronLeft, ChevronRight } from "lucide-react";
 
 const DEFAULT_PAGE_SIZE = 10;
 const PAGE_SIZE_OPTIONS = [10, 25, 50, 100];
 
 type AdminJobsListEnvelope = ApiEnvelope<AdminJobDto[]> & {
-  pagination?: ApiPagedEnvelope<AdminJobDto[]>['pagination'];
+  pagination?: ApiPagedEnvelope<AdminJobDto[]>["pagination"];
 };
 
 const queryReferenceData = () =>
@@ -47,12 +47,12 @@ const queryReferenceData = () =>
     endpoints.lines.list.call<LineDto[]>(apiClientInn),
     endpoints.enums.get.call<EnumsUnits>(http, {
       params: {
-        name: 'job-type',
+        name: "job-type",
       },
     }),
     endpoints.enums.get.call<EnumsUnits<{ color: string }>>(http, {
       params: {
-        name: 'job-status',
+        name: "job-status",
       },
     }),
     endpoints.materials.list.call<MaterialDto[]>(apiClientInn),
@@ -70,9 +70,9 @@ function TasksPage() {
   const [size, setSize] = useState(DEFAULT_PAGE_SIZE);
   const [status, setStatus] = useState<AdminJobStatus>();
   const [lineIds, setLineIds] = useState<number[]>([]);
-  const [searchQuery, setSearchQuery] = useState('');
+  const [searchQuery, setSearchQuery] = useState("");
   const [selectedIds, setSelectedIds] = useState<ReadonlySet<AdminJobId>>(
-    new Set()
+    new Set(),
   );
 
   const filter = useMemo<AdminJobFilterRequest>(
@@ -83,7 +83,7 @@ function TasksPage() {
       lineId: lineIds.length > 0 ? lineIds : undefined,
       searchQuery: searchQuery.trim() || undefined,
     }),
-    [lineIds, page, searchQuery, size, status]
+    [lineIds, page, searchQuery, size, status],
   );
   const jobsQuery = useQuery({
     queryKey: [...endpoints.adminJobs.list.__tags, filter],
@@ -92,7 +92,7 @@ function TasksPage() {
   });
   const referenceDataQuery = useQuery({
     queryKey: [
-      'tasks:list:reference-data',
+      "tasks:list:reference-data",
       ...endpoints.lines.list.__tags,
       ...endpoints.enums.get.__tags,
       ...endpoints.materials.list.__tags,
@@ -110,18 +110,23 @@ function TasksPage() {
 
     if (!tasks || !referenceData) return [];
 
-    const [linesResponse, typesResponse, statusesResponse, materials, packages] =
-      referenceData;
+    const [
+      linesResponse,
+      typesResponse,
+      statusesResponse,
+      materials,
+      packages,
+    ] = referenceData;
     const mapMaterials = new Map(
-      materials.data.map((material) => [material.id, material])
+      materials.data.map((material) => [material.id, material]),
     );
     const mapPackages = new Map(packages.data.map((pack) => [pack.id, pack]));
     const mapLines = new Map(
-      linesResponse.data.map((line) => [String(line.id), line])
+      linesResponse.data.map((line) => [String(line.id), line]),
     );
 
     return tasks.map((task) => {
-      const lineId = task.lineId == null ? '' : String(task.lineId);
+      const lineId = task.lineId == null ? "" : String(task.lineId);
       const materialId = task.material?.id;
       const packageId = task.package?.id;
 
@@ -136,36 +141,34 @@ function TasksPage() {
         material: materialId ? mapMaterials.get(materialId) : undefined,
         packageId,
         packages: packageId ? mapPackages.get(packageId) : undefined,
-        plannedStartTime: task.plannedStartTime ?? '',
-        plannedEndTime: task.plannedEndTime ?? '',
+        plannedStartTime: task.plannedStartTime ?? "",
+        plannedEndTime: task.plannedEndTime ?? "",
         actualStartTime: task.actualStartTime ?? undefined,
         actualEndTime: task.actualEndTime ?? undefined,
-        retryAt: task.retryAt ?? '',
+        retryAt: task.retryAt ?? "",
       };
     });
   }, [jobsQuery.data, referenceDataQuery.data]);
 
   const selectedJobs = useMemo(
     () => (data ?? []).filter((job) => selectedIds.has(job.id)),
-    [data, selectedIds]
+    [data, selectedIds],
   );
   const visibleSelectedIds = useMemo(
     () => new Set(selectedJobs.map((job) => job.id)),
-    [selectedJobs]
+    [selectedJobs],
   );
-  const visibleIds = useMemo(
-    () => (data ?? []).map((job) => job.id),
-    [data]
-  );
+  const visibleIds = useMemo(() => (data ?? []).map((job) => job.id), [data]);
   const columns = useMemo(() => createTasksColumns(), []);
   const pagination = jobsQuery.data?.pagination;
   const effectivePage = pagination?.page ?? page;
   const firstRecord = pagination?.total
     ? (effectivePage - 1) * pagination.size + 1
     : 0;
-  const lastRecord = pagination && data.length > 0
-    ? Math.min(firstRecord + data.length - 1, pagination.total)
-    : 0;
+  const lastRecord =
+    pagination && data.length > 0
+      ? Math.min(firstRecord + data.length - 1, pagination.total)
+      : 0;
   const totalPages = pagination
     ? Math.max(1, pagination.pages)
     : page + (data.length === size ? 1 : 0);
@@ -185,7 +188,7 @@ function TasksPage() {
     >
       <EntityList
         search={{
-          placeholder: 'Номер задания или партии…',
+          placeholder: "Номер задания или партии…",
           value: searchQuery,
           onChange: (value) => {
             setSearchQuery(value);
@@ -195,7 +198,7 @@ function TasksPage() {
           delay: 500,
           local: false,
         }}
-        title={'Задания'}
+        title={"Задания"}
         data={data}
         hiddenColumns={{
           id: false,
@@ -231,7 +234,7 @@ function TasksPage() {
               onReset={() => {
                 setStatus(undefined);
                 setLineIds([]);
-                setSearchQuery('');
+                setSearchQuery("");
                 setPage(1);
                 clearSelection();
               }}

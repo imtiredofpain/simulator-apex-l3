@@ -24,6 +24,7 @@ export function useAdminJob(id?: AdminJobId) {
   return useQuery({
     queryKey: [...endpoints.adminJobs.byId.__tags, id],
     queryFn: () => adminJobsApi.getById(id as AdminJobId),
+    refetchInterval: 4000,
     enabled: id !== undefined,
   });
 }
