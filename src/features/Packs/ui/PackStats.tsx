@@ -31,7 +31,7 @@ function PackStats({ jobId }: PackStatsProps) {
         endpoints.enums.get.call<EnumsUnits>(http, {
           params: { name: "package-levels" },
         }),
-        endpoints.enums.get.call<EnumsUnits>(http, {
+        endpoints.enums.get.call<EnumsUnits<{ color: string }>>(http, {
           params: { name: "pack-status" },
         }),
       ]);
@@ -54,8 +54,6 @@ function PackStats({ jobId }: PackStatsProps) {
     },
     enabled: !!stats?.packIds && stats.packIds.length > 0,
   });
-
-  const isLoading = isLoadingStats || isLoadingPacks;
 
   if (isLoadingStats) {
     return (

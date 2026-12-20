@@ -1,4 +1,4 @@
-import { defineEndpoints, tag } from "@shared/api/endpoints/builder";
+import { defineEndpoints } from "@shared/api/endpoints/builder";
 
 const E = defineEndpoints("packs");
 export const packsEndpoints = E((e) => ({
