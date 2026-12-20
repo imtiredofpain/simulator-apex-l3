@@ -7,6 +7,7 @@ import {
   Clock3,
   FileJson,
   FileText,
+  GitBranch,
   Hash,
   Info,
   Link2,
@@ -31,6 +32,7 @@ import {
   TabsTrigger,
 } from "@shared/components/ui/tabs";
 import { cn } from "@shared/lib/utils";
+import JobPackGraph from "@features/Packs/graph/JobPackGraph";
 import type {
   AdminJobActionInfo,
   AdminJobDocument,
@@ -1057,6 +1059,10 @@ function TaskDetails({
             {documentCount}
           </Badge>
         </TabsTrigger>
+        <TabsTrigger value="pack-graph" className="flex-none px-3">
+          <GitBranch />
+          Связи пакетов
+        </TabsTrigger>
         <TabsTrigger value="raw" className="flex-none px-3">
           <FileJson />
           Исходные данные
@@ -1091,6 +1097,9 @@ function TaskDetails({
       </TabsContent>
       <TabsContent value="documents" className="mt-2">
         <DocumentsTab documents={job.documents} />
+      </TabsContent>
+      <TabsContent value="pack-graph" className="mt-2">
+        <JobPackGraph jobId={job.id} />
       </TabsContent>
       <TabsContent value="raw" className="mt-2">
         <div className="overflow-hidden rounded-2xl border border-border/70 bg-muted/15">
