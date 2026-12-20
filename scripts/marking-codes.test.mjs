@@ -1,0 +1,142 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+import {
+  activeFilters,
+  codesQuery,
+  readCodesState,
+  resetCodesFilters,
+  updateCodesParams,
+} from "../src/features/Packs/search/model.ts";
+
+test("IC, GTIN и SN сохраняют ведущие нули; массивы отправляются повторяющимися параметрами", () => {
+  const state = readCodesState(
+    new URLSearchParams(
+      "ic=00123&sn=0007&gtin=00460&statuses=1&statuses=2&statuses=1&packageLevels=10,30",
+    ),
+  );
+  const params = new URLSearchParams(codesQuery(state).search);
+  assert.equal(params.get("ic"), "00123");
+  assert.equal(params.get("sn"), "0007");
+  assert.equal(params.get("gtin"), "00460");
+  assert.deepEqual(params.getAll("statuses"), ["1", "2"]);
+  assert.deepEqual(params.getAll("packageLevels"), ["10", "30"]);
+});
+
+test("фильтры «без ошибок» и «не зарезервирован» передают false и учитываются как активные", () => {
+  const state = readCodesState(
+    new URLSearchParams("hasError=false&isReserved=false&isRootOnly=true"),
+  );
+  const params = new URLSearchParams(codesQuery(state).search);
+  assert.equal(params.get("hasError"), "false");
+  assert.equal(params.get("isReserved"), "false");
+  assert.equal(params.get("isRootOnly"), "true");
+  assert.equal(activeFilters(state.filters), 3);
+});
+
+test("смена фильтра и размера страницы сбрасывает страницу, переход по страницам сохраняет фильтры", () => {
+  const original = new URLSearchParams("ic=123&page=8&size=25");
+  const filtered = updateCodesParams(original, "gtin", "00460");
+  assert.equal(filtered.has("page"), false);
+  assert.equal(original.get("page"), "8");
+  const next = updateCodesParams(filtered, "page", 2);
+  assert.equal(next.get("page"), "2");
+  assert.equal(next.get("ic"), "123");
+  assert.equal(updateCodesParams(next, "size", 50).has("page"), false);
+});
+
+test("сброс удаляет фильтры и страницу, сохраняя размер и сортировку", () => {
+  const params = resetCodesFilters(
+    new URLSearchParams(
+      "ic=001&hasError=false&page=9&size=75&sortBy=status&sortDesc=false",
+    ),
+  );
+  assert.equal(params.toString(), "size=75&sortBy=status&sortDesc=false");
+  assert.equal(activeFilters(readCodesState(params).filters), 0);
+});
+
+test("невалидные размеры страниц и сортировки не дают неограниченную выборку", () => {
+  const state = readCodesState(
+    new URLSearchParams("page=-1&size=500000&sortBy=unknown"),
+  );
+  assert.equal(state.page, 1);
+  assert.equal(state.size, 25);
+  assert.equal(state.sortBy, "createdAt");
+});
+
+test("COUNT использует фильтры без пагинации и сортировки", () => {
+  const built = codesQuery(
+    readCodesState(
+      new URLSearchParams(
+        "page=8&size=75&sortBy=status&sortDesc=false&jobId=7&hasError=false",
+      ),
+    ),
+  );
+  const count = new URLSearchParams(built.count);
+  for (const key of ["page", "size", "sortBy", "sortDesc"])
+    assert.equal(count.has(key), false);
+  assert.equal(count.get("jobId"), "7");
+  assert.equal(count.get("hasError"), "false");
+});
+
+test("даты покрывают локальный день целиком и отправляются в UTC", () => {
+  const built = codesQuery(
+    readCodesState(
+      new URLSearchParams("createdFrom=2026-11-26&createdTo=2026-11-26"),
+    ),
+  );
+  const params = new URLSearchParams(built.search);
+  const start = new Date(params.get("createdFrom"));
+  const end = new Date(params.get("createdTo"));
+  assert.equal(start.getHours(), 0);
+  assert.equal(end.getHours(), 23);
+  assert.equal(end.getMilliseconds(), 999);
+  assert.equal(start.getDate(), 26);
+});
+
+test("невозможная дата и обратный диапазон отклоняются до запроса", () => {
+  assert.throws(
+    () =>
+      codesQuery(readCodesState(new URLSearchParams("createdFrom=2026-02-31"))),
+    /существующую дату/,
+  );
+  assert.throws(
+    () =>
+      codesQuery(
+        readCodesState(
+          new URLSearchParams(
+            "productionDateFrom=2026-11-27&productionDateTo=2026-11-26",
+          ),
+        ),
+      ),
+    /не может быть позже/,
+  );
+});
+
+test("ID родителя поддерживает безопасные long, ID задания ограничен int", () => {
+  assert.equal(
+    new URLSearchParams(
+      codesQuery(readCodesState(new URLSearchParams("parentId=4000000000")))
+        .search,
+    ).get("parentId"),
+    "4000000000",
+  );
+  assert.throws(
+    () => codesQuery(readCodesState(new URLSearchParams("jobId=4000000000"))),
+    /целыми положительными/,
+  );
+  assert.throws(
+    () => codesQuery(readCodesState(new URLSearchParams("parentId=1.5"))),
+    /целыми положительными/,
+  );
+});
+
+test("пустые фильтры и отключённое ограничение на корни не передаются", () => {
+  const state = readCodesState(
+    updateCodesParams(
+      new URLSearchParams("isRootOnly=true"),
+      "isRootOnly",
+      false,
+    ),
+  );
+  assert.equal(codesQuery(state).count, "");
+});

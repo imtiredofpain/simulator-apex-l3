@@ -1,10 +1,8 @@
 import {
   ClipboardList,
   Code,
-  Group,
+  ScanLine,
   LogsIcon,
-  Package,
-  ShoppingBasketIcon,
   Shredder,
   SlidersHorizontal,
   SquareSquare,
@@ -38,6 +36,11 @@ export const sidebarMenuConfig: {
       title: "Генерация кодов",
       icon: Code,
       to: PATHS.codeGeneration.main,
+    },
+    {
+      title: "Коды маркировки",
+      icon: ScanLine,
+      to: PATHS.packs.main,
     },
     {
       title: "ApiLogs",
@@ -83,10 +86,6 @@ export const sidebarMenuConfig: {
       title: "Пакеты",
       icon: SquareSquare,
       children: [
-        {
-          title: "Список пакетов",
-          to: PATHS.packs.main,
-        },
         {
           title: "Статистика",
           icon: BarChart3,

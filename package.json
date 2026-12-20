@@ -7,6 +7,7 @@
     "dev": "vite",
     "build": "tsc -b && vite build",
     "test:pack-graph": "node --experimental-strip-types --test scripts/pack-graph.test.mjs",
+    "test:marking-codes": "node --experimental-strip-types --test scripts/marking-codes.test.mjs",
     "ii": "npm cache clear --force && npm install",
     "lint": "eslint .",
     "preview": "vite preview"

@@ -25,7 +25,7 @@ export const PacksRoutes = [
       innRequired: true,
     },
     handle: {
-      crumb: () => "Пакеты",
+      crumb: () => "Коды маркировки",
     },
     children: [
       {
