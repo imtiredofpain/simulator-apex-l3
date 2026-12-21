@@ -8,6 +8,9 @@ import type {
 const E = defineEndpoints('auth');
 
 export const authEndpoints = E((e) => ({
+  adminAccess: e.get('adminAccess', 'v1/auth/admin-access'),
+  verifyAdmin: e.post('verifyAdmin', 'v1/auth/admin-access').body<{ code: string }>(),
+
   login: e
     .post('login', 'v1/auth/login')
     .body<IUserLogin>()

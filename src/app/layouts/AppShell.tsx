@@ -1,3 +1,4 @@
+import { AdminAccessGate } from '@features/Auth/ui/AdminAccessGate';
 import useHasLogin from '@features/Auth/hooks/useHasLogin';
 import { RegisterSettingRenderers, SettingsDialog } from '@features/Settings';
 import { SidebarProvider, SidebarInset } from '@shared/components/ui/sidebar';
@@ -15,7 +16,7 @@ export function AppShell() {
     return <Navigate to={PATHS.signIn} replace />;
   }
 
-  return (
+  const workspace = (
     <>
       <SidebarProvider className="apex-shell h-dvh w-full overflow-hidden" defaultOpen={window.matchMedia('(min-width: 1120px)').matches}>
         <AppSidebar />
@@ -34,4 +35,8 @@ export function AppShell() {
       <PowerSavingBridge />
     </>
   );
+
+  if (import.meta.env.MODE !== 'admin' || import.meta.env.BASE_URL !== '/admin/') return workspace;
+  if (isLoading) return null;
+  return <AdminAccessGate>{workspace}</AdminAccessGate>;
 }

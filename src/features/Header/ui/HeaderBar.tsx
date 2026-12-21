@@ -36,7 +36,9 @@ import {
 import { useSelectedInn, useSetSelectedInn } from '@features/Organizations';
 import { useQueryOrganizations } from '@features/Organizations/hooks/useQueryOrganizations';
 import { useNow } from '@mrdn/app-common';
-import { Building2, Clock3, House } from 'lucide-react';
+import { useContext } from 'react';
+import { AdminDeadline } from '@features/Auth/adminDeadline';
+import { Building2, Clock3, House, ShieldCheck } from 'lucide-react';
 
 /** ================= Типы крошек (без any) ================= */
 type CrumbMeta = { title?: string };
@@ -85,16 +87,30 @@ const timeFormatter = new Intl.DateTimeFormat('ru-RU', {
 
 const CurrentTime = memo(function CurrentTime() {
   const now = useNow(1000);
+  const deadline = useContext(AdminDeadline);
+  const seconds = deadline === null ? null : Math.max(0, Math.ceil((deadline - now.getTime()) / 1000));
 
   return (
-    <time
-      dateTime={now.toISOString()}
-      title={now.toLocaleString('ru-RU')}
-      className="hidden items-center gap-2 text-xs font-medium text-muted-foreground tabular-nums xl:flex"
-    >
-      <Clock3 className="size-3.5" />
-      {timeFormatter.format(now)}
-    </time>
+    <div className={seconds === null ? 'hidden xl:flex' : 'flex flex-col gap-1 sm:flex-row sm:items-center sm:gap-4'}>
+      {seconds !== null && (
+        <span
+          title="До окончания доступа к админ-панели"
+          className={`inline-flex items-center gap-1.5 text-xs font-medium tabular-nums ${seconds <= 300 ? 'text-destructive' : 'text-muted-foreground'}`}
+        >
+          <ShieldCheck className="size-3.5" aria-hidden />
+          <span className="hidden lg:inline">Доступ</span>
+          {Math.floor(seconds / 3600)}:{String(Math.floor(seconds / 60) % 60).padStart(2, '0')}:{String(seconds % 60).padStart(2, '0')}
+        </span>
+      )}
+      <time
+        dateTime={now.toISOString()}
+        title={now.toLocaleString('ru-RU')}
+        className="inline-flex items-center gap-1.5 text-xs font-medium text-muted-foreground tabular-nums"
+      >
+        <Clock3 className="size-3.5" aria-hidden />
+        {timeFormatter.format(now)}
+      </time>
+    </div>
   );
 });
 
@@ -359,9 +375,16 @@ function HeaderBar() {
           onValueChange={(value) => setSelectedInn(value)}
           value={selectedInn || ""}
         >
-          <SelectTrigger aria-label="Организация" className="w-fit max-w-[61vw] border-transparent bg-transparent px-2 hover:bg-muted sm:max-w-[320px] dark:bg-transparent">
+          <SelectTrigger aria-label="Организация" className="w-fit max-w-[calc(100vw-13rem)] max-[360px]:[&>[data-slot=select-value]]:hidden border-transparent bg-transparent px-2 hover:bg-muted sm:max-w-[320px] dark:bg-transparent">
             <Building2 className="size-4 text-muted-foreground" />
-            {!selectedInn && <SelectValue placeholder="Выберите организацию" />}
+            {!selectedInn && (
+              <SelectValue placeholder={
+                <span className="truncate">
+                  <span className="sm:hidden">Организация</span>
+                  <span className="hidden sm:inline">Выберите организацию</span>
+                </span>
+              } />
+            )}
             {selectedInn && (
               <div className="flex min-w-0 flex-row items-center gap-2">
                 <span className="max-w-[170px] truncate font-medium">
