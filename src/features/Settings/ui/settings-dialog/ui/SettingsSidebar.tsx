@@ -90,7 +90,7 @@ export const SettingsSidebar: React.FC<{ currentPath: string }> = ({
   }, [viewportRef, setVisibleBlur]);
 
   return (
-    <ScrollArea className="w-full h-[550px]" ref={viewportRef}>
+    <ScrollArea className="w-full h-full! min-h-0 min-w-0 bg-sidebar max-sm:border-b" ref={viewportRef}>
       <aside className="w-full">
         <div className="sticky -top-[1px] mb-3 z-2">
           <SettingsSearch />
@@ -139,7 +139,7 @@ export const SettingsSidebar: React.FC<{ currentPath: string }> = ({
               return (
                 <Link key={g.id} to={href} tabIndex={-1}>
                   <Button
-                    className={`flex items-center gap-2 w-full justify-start ${
+                    className={`flex items-center gap-2 w-full justify-start h-auto min-h-9 whitespace-normal text-left ${
                       top === g.id
                         ? 'bg-muted font-medium'
                         : 'hover:bg-muted/50'

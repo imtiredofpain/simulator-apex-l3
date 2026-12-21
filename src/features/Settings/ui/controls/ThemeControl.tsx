@@ -60,7 +60,7 @@ export const ThemeControl: React.FC<{ id: string; i18nKey: string }> =
         <div className="flex items-center justify-between py-2">
           <Label>{t('settings.' + i18nKey)}</Label>
         </div>
-        <div className="grid w-full grid-cols-3 gap-3">
+        <div className="grid w-full grid-cols-1 gap-3 sm:grid-cols-3">
           {OPTIONS.map((o) => {
             const isActive = current === o.value;
             return (
@@ -82,7 +82,7 @@ export const ThemeControl: React.FC<{ id: string; i18nKey: string }> =
                     />
                   </div>
                 </div>
-                <div className="flex items-center w-full gap-2 p-2 px-3 text-sm border-t">
+                <div className="flex items-center w-full gap-1 p-2 text-[13px] whitespace-normal border-t">
                   {isActive && (
                     <CheckCircle2 className="text-green-600" size={16} />
                   )}

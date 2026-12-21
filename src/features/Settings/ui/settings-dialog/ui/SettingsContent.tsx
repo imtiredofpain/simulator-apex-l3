@@ -71,7 +71,7 @@ export const SettingsContent: React.FC<{ currentPath: string }> = ({
   const CustomSection = getSectionRenderer(group.renderer);
   if (CustomSection) {
     return (
-      <ScrollArea className="w-full h-full max-h-[550px]">
+      <ScrollArea key={top} className="reveal-data w-full h-full! min-h-0 min-w-0 [&_[data-radix-scroll-area-viewport]>div]:block!">
         <div className="p-4">
           <CustomSection
             group={group}
@@ -87,7 +87,7 @@ export const SettingsContent: React.FC<{ currentPath: string }> = ({
   }
 
   return (
-    <ScrollArea className="w-full h-full max-h-[550px]">
+    <ScrollArea key={top} className="reveal-data w-full h-full! min-h-0 min-w-0 [&_[data-radix-scroll-area-viewport]>div]:block!">
       <div className="flex flex-col pt-4 pb-4 gap-7">
         {group.groups
           ? Object.values(group.groups).map((sub, idx, arr) => (

@@ -24,10 +24,10 @@ export const SelectControl: React.FC<Props> = React.memo(
     const { value, set, status } = useSetting<string>(id);
 
     return (
-      <div className="flex items-center justify-between gap-3 py-2">
+      <div className="flex flex-col gap-3 py-2 sm:flex-row sm:items-center sm:justify-between">
         <Label
           htmlFor={id}
-          className="flex flex-col items-start text-left align-start"
+          className="flex min-w-0 flex-col items-start text-left"
         >
           <div>{t('settings.' + i18nKey)}</div>
           {!!description && (
@@ -41,7 +41,7 @@ export const SelectControl: React.FC<Props> = React.memo(
           onValueChange={(v) => void set(v, { optimistic: true })}
           disabled={status === 'loading'}
         >
-          <SelectTrigger className="w-56">
+          <SelectTrigger id={id} className="w-full sm:w-40 sm:shrink-0">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>

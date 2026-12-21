@@ -1,23 +1,12 @@
 import * as React from 'react';
 import { memo } from 'react';
-import {
-  Avatar,
-  AvatarFallback,
-  AvatarImage,
-} from '@shared/components/ui/avatar';
+import { ProfileAvatar } from '@shared/components/ProfileAvatar';
 import { Skeleton } from '@shared/components/ui/skeleton';
 import { UserRoundX, AtSign, Shield, LogOut } from 'lucide-react';
 import { Button } from '@shared/components/ui/button';
 import useMe from '@features/Users/hooks/useMe';
-import LogoME from '@assets/logos/apex_logo.svg';
 import type { SectionRendererProps } from '@features/Settings/registry/section';
 import { useLogoutUrlParam } from '@features/Auth';
-
-function initials(name: string): string {
-  const parts = name.trim().split(/\s+/);
-  const letters = (parts[0]?.[0] ?? '') + (parts[1]?.[0] ?? '');
-  return letters.toUpperCase() || '·';
-}
 
 const ProfileSection: React.FC<SectionRendererProps> = ({ t }) => {
   const { data: me, isLoading } = useMe();
@@ -37,7 +26,6 @@ const ProfileSection: React.FC<SectionRendererProps> = ({ t }) => {
     : 'Без имени';
 
   const subtitle = me?.user?.login;
-  const avatarUrl = me?.user?.login === 'root' ? LogoME : '';
 
   if (isLoading) {
     return (
@@ -110,12 +98,7 @@ const ProfileSection: React.FC<SectionRendererProps> = ({ t }) => {
   return (
     <div className="max-w-xl px-4 py-6 mx-auto">
       <div className="flex flex-col items-center gap-6">
-        <Avatar className="h-28 w-28">
-          <AvatarImage src={avatarUrl} alt={name} />
-          <AvatarFallback className="text-lg font-semibold">
-            {initials(name)}
-          </AvatarFallback>
-        </Avatar>
+        <ProfileAvatar className="size-20" />
 
         <div className="text-center">
           <div className="text-3xl font-semibold leading-tight tracking-tight">

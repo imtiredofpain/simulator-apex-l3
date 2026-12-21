@@ -2,27 +2,10 @@ import { Link } from 'react-router-dom';
 import * as React from 'react';
 import type { SidebarRendererProps } from '@features/Settings/registry/sidebar';
 import { memo } from 'react';
-import {
-  Avatar,
-  AvatarFallback,
-  AvatarImage,
-} from '@shared/components/ui/avatar';
+import { ProfileAvatar } from '@shared/components/ProfileAvatar';
 import useMe from '@features/Users/hooks/useMe';
-import LogoME from '@assets/logos/apex_logo.svg';
 import { UserRoundX } from 'lucide-react';
 import { Skeleton } from '@shared/components/ui/skeleton';
-
-// interface ProfileMeta {
-//   avatarUrl?: string;
-//   name?: string;
-//   subtitle?: string;
-// }
-
-function initials(name: string): string {
-  const parts = name.trim().split(/\s+/);
-  const letters = (parts[0]?.[0] ?? '') + (parts[1]?.[0] ?? '');
-  return letters.toUpperCase() || '·';
-}
 
 const SidebarProfileCard: React.FC<SidebarRendererProps> = ({
   active,
@@ -38,7 +21,6 @@ const SidebarProfileCard: React.FC<SidebarRendererProps> = ({
     ? 'Меридиан Инжиниринг'
     : 'Без имени';
   const subtitle = me?.user?.login;
-  const avatarUrl = me?.user?.login === 'root' ? LogoME : '';
 
   if (isLoading) {
     return (
@@ -88,10 +70,7 @@ const SidebarProfileCard: React.FC<SidebarRendererProps> = ({
           active ? 'bg-muted' : 'hover:bg-muted/50',
         ].join(' ')}
       >
-        <Avatar className="w-8 h-8">
-          <AvatarImage src={avatarUrl} alt={name} />
-          <AvatarFallback>{initials(name)}</AvatarFallback>
-        </Avatar>
+        <ProfileAvatar className="size-8" />
         <div className="min-w-0 text-left">
           <div className="text-sm leading-5 truncate">{name}</div>
           {subtitle ? (
