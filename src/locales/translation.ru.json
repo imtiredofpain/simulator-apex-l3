@@ -1,10 +1,10 @@
 {
   "signIn": {
     "title": "Вход в систему",
-    "description": "Войдите в свою учетную запись",
+    "description": "Используйте учётную запись Apex L3",
     "login": "Логин",
     "password": "Пароль",
-    "submit": "Авторизоваться",
+    "submit": "Войти",
     "forgotPassword": "Забыли пароль?",
     "otherAccounts": "Если у вас есть другие учетные записи",
     "loginWithApple": "Войти с Apple",

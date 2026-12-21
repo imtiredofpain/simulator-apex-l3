@@ -1,4 +1,4 @@
-import { cn } from '@shared/lib/utils';
+import { UserRound } from 'lucide-react';
 import { memo } from 'react';
 import { useFormContext, useController } from 'react-hook-form';
 import { Label } from '@shared/components/ui/label';
@@ -31,18 +31,22 @@ const FieldLogin = memo(function FieldLogin({
   });
 
   return (
-    <div className={cn('grid gap-3', isLoading && 'opacity-0')}>
+    <div className="grid gap-2">
       <Label htmlFor="login">{label}</Label>
-      <Input
-        id="login"
-        type="text"
-        placeholder="PetrovAV"
-        tabIndex={1}
-        disabled={isLoading}
-        {...field}
-      />
+      <div className="relative">
+        <UserRound className="pointer-events-none absolute top-3.5 left-3.5 size-4 text-muted-foreground" />
+        <Input
+          id="login"
+          type="text"
+          autoComplete="username"
+          className="h-11 rounded-[10px] bg-card/70 pl-10"
+          aria-invalid={fieldState.invalid}
+          disabled={isLoading}
+          {...field}
+        />
+      </div>
       {fieldState.error && (
-        <p className="text-sm text-red-500">{fieldState.error.message}</p>
+        <p role="alert" className="reveal text-sm text-destructive">{fieldState.error.message}</p>
       )}
     </div>
   );

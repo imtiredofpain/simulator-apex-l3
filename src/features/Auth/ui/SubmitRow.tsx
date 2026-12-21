@@ -1,5 +1,5 @@
 import { Button } from '@shared/components/ui/button';
-import { cn } from '@shared/lib/utils';
+import { ArrowRight, Loader2 } from 'lucide-react';
 import { memo } from 'react';
 
 const SubmitRow = memo(function SubmitRow({
@@ -14,11 +14,10 @@ const SubmitRow = memo(function SubmitRow({
   return (
     <Button
       type="submit"
-      className={cn('w-full', isLoading && 'opacity-0!')}
+      className="mt-2 h-11 w-full rounded-[10px] text-[15px]"
       disabled={isLoading || !isValid}
-      tabIndex={3}
     >
-      {isLoading ? 'Загрузка…' : submitText}
+      {isLoading ? <><Loader2 className="animate-spin" />Вход…</> : <>{submitText}<ArrowRight /></>}
     </Button>
   );
 });

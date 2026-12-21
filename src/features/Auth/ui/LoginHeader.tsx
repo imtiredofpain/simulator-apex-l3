@@ -2,10 +2,10 @@ import { memo } from "react";
 
 const LoginHeader = memo(function LoginHeader({ title, description, showDescription }: { title: string; description: string; showDescription: boolean }) {
   return (
-    <div className="flex flex-col items-center text-center">
-      <h1 className="text-2xl font-bold">{title}</h1>
+    <div className="space-y-2">
+      <h1 className="text-[32px] leading-tight font-medium tracking-[-.035em]">{title}</h1>
       {showDescription && (
-        <p className="text-muted-foreground text-balance">{description}</p>
+        <p className="text-sm text-muted-foreground text-balance">{description}</p>
       )}
     </div>
   );

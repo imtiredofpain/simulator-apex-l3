@@ -444,6 +444,20 @@
   box-shadow: inset 1px 1px 1px var(--edge-light), inset 0 -1px 1px var(--edge-dark), 0 5px 12px var(--lift);
 }
 
+.auth-shell {
+  box-shadow: inset 1px 1px var(--edge-light), 0 12px 40px var(--lift);
+}
+.auth-art {
+  box-shadow: inset 1px 2px 6px var(--edge-dark), 0 1px var(--edge-light);
+}
+.auth-brand {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 11px;
+  margin: 0 4px 0 0;
+}
 @media (max-width: 430px) {
   .dashboard-tabs { gap: 12px; }
   .dashboard-tabs [data-slot="tabs-trigger"] { font-size: 13px; gap: 4px; }

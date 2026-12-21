@@ -1,5 +1,5 @@
-import { cn } from '@shared/lib/utils';
-import { memo } from 'react';
+import { LockKeyhole, Eye, EyeOff } from 'lucide-react';
+import { memo, useState } from 'react';
 import { useFormContext, useController } from 'react-hook-form';
 import { Label } from '@shared/components/ui/label';
 import { Input } from '@shared/components/ui/input';
@@ -16,6 +16,7 @@ const FieldPassword = memo(function FieldPassword({
   requiredMsg: string;
   minLenMsg: string;
 }) {
+  const [visible, setVisible] = useState(false);
   const { control } = useFormContext<IUserLogin>();
   const { field, fieldState } = useController({
     name: 'password',
@@ -27,19 +28,31 @@ const FieldPassword = memo(function FieldPassword({
   });
 
   return (
-    <div className={cn('grid gap-3', isLoading && 'opacity-0')}>
-      <div className="flex items-center">
-        <Label htmlFor="password">{label}</Label>
+    <div className="grid gap-2">
+      <Label htmlFor="password">{label}</Label>
+      <div className="relative">
+        <LockKeyhole className="pointer-events-none absolute top-3.5 left-3.5 size-4 text-muted-foreground" />
+        <Input
+          id="password"
+          type={visible ? 'text' : 'password'}
+          autoComplete="current-password"
+          className="h-11 rounded-[10px] bg-card/70 pl-10 pr-11"
+          aria-invalid={fieldState.invalid}
+          disabled={isLoading}
+          {...field}
+        />
+        <button
+          type="button"
+          aria-label={visible ? "Скрыть пароль" : "Показать пароль"}
+          className="absolute inset-y-0 right-0 grid w-11 place-items-center rounded-lg text-muted-foreground hover:text-foreground"
+          disabled={isLoading}
+          onClick={() => setVisible(!visible)}
+        >
+          {visible ? <EyeOff size={17} /> : <Eye size={17} />}
+        </button>
       </div>
-      <Input
-        id="password"
-        type="password"
-        tabIndex={2}
-        disabled={isLoading}
-        {...field}
-      />
       {fieldState.error && (
-        <p className="text-sm text-red-500">{fieldState.error.message}</p>
+        <p role="alert" className="reveal text-sm text-destructive">{fieldState.error.message}</p>
       )}
     </div>
   );
