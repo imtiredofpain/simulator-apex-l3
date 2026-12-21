@@ -4,10 +4,11 @@ import type { ScriptDto } from "../types";
 
 const queryFn = () => endpoints.codeGeneration.scripts.call<ScriptDto[]>(http);
 
-export function useQueryScripts() {
+export function useQueryScripts({ enabled = true, poll = true } = {}) {
   return useQuery({
     queryKey: [...endpoints.codeGeneration.scripts.__tags],
     queryFn,
-    refetchInterval: 4000,
+    enabled,
+    refetchInterval: poll ? 4000 : false,
   });
 }

@@ -9,7 +9,7 @@ import { productsEndpoints } from "@features/Products";
 import { apiLogsEndpoints } from "@features/ApiLogs";
 import { permissionsEndpoints } from "./hooks/permissionsEndpoints";
 import { enumsEndpoints } from "./hooks/enums/endpoints";
-import { packagesEndpoints } from "@features/Packages";
+import { packagesEndpoints } from "@features/Packages/endpoints";
 import { tasksEndpoints } from '@features/Tasks/endpoints';
 import { adminJobsEndpoints } from '@features/Tasks/admin/endpoints';
 import { materialsEndpoints } from "@features/Materials";

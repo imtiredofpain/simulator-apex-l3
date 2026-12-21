@@ -1,4 +1,5 @@
 export interface ScriptDto {
+  externalId?: string;
   id: number;
   name: string;
   description: string | null;
