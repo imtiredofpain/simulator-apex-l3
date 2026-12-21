@@ -2,29 +2,9 @@ import { PATHS } from '@shared/config/pathRoute';
 import type { RouteConfig } from '@shared/navigation/types';
 import { lazy } from 'react';
 
-const PackagesPage = lazy(
-  async () => await import('./').then((m) => ({ default: m.PackagesPage }))
-);
-
-const PackagePage = lazy(
-  async () => await import('./').then((m) => ({ default: m.PackagePage }))
-);
-
-const NoImplement = lazy(
-  () => import('@shared/components/NoImplement/NoImplement')
-);
-
-// const PackagePage = lazy(
-//   async () => await import('./').then((m) => ({ default: m.Product }))
-// );
-
-const CreatePackagePage = lazy(
-  async () => await import('./').then((m) => ({ default: m.CreatePackagePage }))
-);
-
-// const EditPackegePage = lazy(
-//   async () => await import('./').then((m) => ({ default: m.EditProduct }))
-// );
+const PackagesPage = lazy(() => import('./ui'));
+const PackagePage = lazy(() => import('./ui/Package'));
+const PackageEditor = lazy(() => import('./ui/PackageEditor'));
 
 export const PackagesRoutes = [
   {
@@ -32,8 +12,8 @@ export const PackagesRoutes = [
     name: 'packages',
     element: PackagesPage,
     layout: 'app',
-    permissions: [], // пусто => доступ всем
-    groups: [], // пусто => доступ всем
+    permissions: [],
+    groups: [],
     meta: {
       innRequired: true,
     },
@@ -46,8 +26,8 @@ export const PackagesRoutes = [
         name: 'package',
         element: PackagePage,
         layout: 'app',
-        permissions: [], // пусто => доступ всем
-        groups: [], // пусто => доступ всем
+        permissions: [],
+        groups: [],
         handle: {
           crumb: () => 'Упаковка',
         },
@@ -58,10 +38,10 @@ export const PackagesRoutes = [
           {
             path: 'edit',
             name: 'edit package',
-            element: NoImplement,
+            element: PackageEditor,
             layout: 'app',
-            permissions: [], // пусто => доступ всем
-            groups: [], // пусто => доступ всем
+            permissions: [],
+            groups: [],
             meta: {
               innRequired: true,
             },
@@ -74,10 +54,10 @@ export const PackagesRoutes = [
       {
         path: 'create',
         name: 'create package',
-        element: CreatePackagePage,
+        element: PackageEditor,
         layout: 'app',
-        permissions: [], // пусто => доступ всем
-        groups: [], // пусто => доступ всем
+        permissions: [],
+        groups: [],
         meta: {
           innRequired: true,
         },

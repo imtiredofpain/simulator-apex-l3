@@ -40,7 +40,7 @@ export interface PackageDto {
 }
 
 export interface PackageDtoAdvanced extends PackageDto {
-  product: ProductDto;
+  product: ProductDto | null;
 }
 
 export interface PackageTemplateDto {
@@ -58,16 +58,3 @@ export type PickerItem = {
   productGroup?: number;
   isActive?: boolean;
 };
-
-export interface CreatePackageDto {
-  packageLevel: number;
-  emissionMethod: number;
-  barcodeTemplate: number;
-  ean: string;
-  name: string;
-  manualEmissionPattern: string;
-  manualBarcodePattern: string;
-  useBuffer: boolean;
-  minBufferSize: number;
-  productId: number;
-}
