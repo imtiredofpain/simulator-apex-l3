@@ -29,6 +29,7 @@ import {
 } from "@shared/components/ui/select";
 import type { EnumsUnits } from "@shared/api/hooks/enums/types";
 import { activeFilters, advancedKeys } from "./model";
+import { ReservationJobPicker } from "./ReservationJobPicker";
 import type { CodesFilters as Filters, TriState } from "./model";
 
 export function EnumFilter({
@@ -319,23 +320,26 @@ export function CodesFilters({
                   no="Без ошибок"
                 />
                 <Choice
-                  label="Резерв задания"
+                  label="Резервирование"
                   value={filters.isReserved}
                   onChange={(value) => update("isReserved", value)}
-                  yes="Зарезервирован"
-                  no="Не зарезервирован"
+                  yes="Зарезервированные"
+                  no="Свободные"
                 />
+                {filters.isReserved === "true" && (
+                  <ReservationJobPicker
+                    jobId={filters.jobId}
+                    onChange={(id) => update("jobId", id)}
+                  />
+                )}
               </>
             )}
             {(
               [
-                ["jobId", "ID задания"],
                 ["packageId", "ID шаблона упаковки"],
                 ["parentId", "ID родительского пакета"],
               ] as const
-            ).filter(([key]) =>
-              (!scopedToPackage || key !== "packageId") && (!scopedToJob || key !== "jobId")
-            ).map(([key, label]) => (
+            ).filter(([key]) => !scopedToPackage || key !== "packageId").map(([key, label]) => (
               <label
                 key={key}
                 className="flex min-w-0 flex-col gap-1.5 text-sm"

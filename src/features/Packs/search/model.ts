@@ -59,6 +59,11 @@ function positive(value: string | null, fallback: number, max = 2147483647) {
     ? number
     : fallback;
 }
+
+export function parseJobId(value: string) {
+  return positive(value.trim().replace(/^#/, ""), 0) || undefined;
+}
+
 function triState(value: string | null): TriState {
   return value === "true" || value === "false" ? value : "all";
 }
@@ -74,6 +79,9 @@ export function readCodesState(params: URLSearchParams): CodesSearchState {
   const text = (key: string) => params.get(key) ?? "";
   const size = positive(params.get("size"), 25);
   const sort = params.get("sortBy");
+  const reservation = triState(params.get("isReserved"));
+  // В старых ссылках встречаются оба параметра. У свободных кодов задания нет.
+  const jobId = reservation === "false" ? "" : text("jobId").trim();
   return {
     filters: {
       ic: text("ic"),
@@ -83,7 +91,7 @@ export function readCodesState(params: URLSearchParams): CodesSearchState {
       statuses: multiple("statuses"),
       productionStatuses: multiple("productionStatuses"),
       packageLevels: multiple("packageLevels"),
-      isReserved: triState(params.get("isReserved")),
+      isReserved: jobId ? "true" : reservation,
       hasError: triState(params.get("hasError")),
       isRootOnly: params.get("isRootOnly") === "true",
       createdFrom: text("createdFrom"),
@@ -91,7 +99,7 @@ export function readCodesState(params: URLSearchParams): CodesSearchState {
       productionDateFrom: text("productionDateFrom"),
       productionDateTo: text("productionDateTo"),
       expirationBefore: text("expirationBefore"),
-      jobId: text("jobId"),
+      jobId,
       packageId: text("packageId"),
       parentId: text("parentId"),
     },
@@ -109,6 +117,12 @@ export function updateCodesParams(
 ) {
   const next = new URLSearchParams(params);
   next.delete(key);
+  if (key === "isReserved") next.delete("jobId");
+  if (key === "jobId") {
+    next.delete("isReserved");
+    // Очистка выбора задания оставляет все зарезервированные коды.
+    if (value === "") next.set("isReserved", "true");
+  }
   const items = Array.isArray(value) ? value : [String(value)];
   items
     .filter(
@@ -165,8 +179,8 @@ export function codesQuery(state: CodesSearchState, scope: CodesScope = {}) {
     "packageLevels",
   ] as const)
     f[key].forEach((value) => set(key, value));
-  for (const key of ["isReserved", "hasError"] as const)
-    if (f[key] !== "all") set(key, f[key]);
+  if (!f.jobId && f.isReserved !== "all") set("isReserved", f.isReserved);
+  if (f.hasError !== "all") set("hasError", f.hasError);
   if (f.isRootOnly) set("isRootOnly", true);
   for (const key of ["jobId", "packageId", "parentId"] as const) {
     if (!f[key].trim()) continue;
@@ -214,6 +228,7 @@ export function activeFilters(
   keys = Object.keys(filters) as (keyof CodesFilters)[],
 ) {
   return keys.filter((key) => {
+    if (key === "isReserved" && filters.jobId) return false;
     const value = filters[key];
     if (Array.isArray(value)) return value.length > 0;
     if (typeof value === "boolean") return value;

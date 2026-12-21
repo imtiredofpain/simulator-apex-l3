@@ -4,6 +4,7 @@ import { codesExportQuery } from "../src/features/Tasks/models/codesExport.ts";
 import {
   activeFilters,
   codesQuery,
+  parseJobId,
   readCodesState,
   resetCodesFilters,
   updateCodesParams,
@@ -23,7 +24,7 @@ test("IC, GTIN и SN сохраняют ведущие нули; массивы 
   assert.deepEqual(params.getAll("packageLevels"), ["10", "30"]);
 });
 
-test("фильтры «без ошибок» и «не зарезервирован» передают false и учитываются как активные", () => {
+test("фильтры «без ошибок» и «свободные» передают false и учитываются как активные", () => {
   const state = readCodesState(
     new URLSearchParams("hasError=false&isReserved=false&isRootOnly=true"),
   );
@@ -181,4 +182,58 @@ test("выгрузка задания передаёт формат, стату�
     format: 0, packStatuses: [0, 2], productionStatuses: [5], packageLevels: [10, 30],
   });
   assert.equal(codesExportQuery(1, readCodesState(new URLSearchParams()).filters).packStatuses, undefined);
+});
+
+test("резервирование передаёт одинаковые условия для поиска и подсчёта", () => {
+  for (const [url, mode, jobId, expected] of [
+    ["", "all", "", ""],
+    ["isReserved=false", "false", "", "isReserved=false"],
+    ["isReserved=true", "true", "", "isReserved=true"],
+    ["jobId=42", "true", "42", "jobId=42"],
+    ["isReserved=true&jobId=42", "true", "42", "jobId=42"],
+    ["isReserved=false&jobId=42", "false", "", "isReserved=false"],
+  ]) {
+    const state = readCodesState(new URLSearchParams(url));
+    assert.equal(state.filters.isReserved, mode);
+    assert.equal(state.filters.jobId, jobId);
+    assert.equal(activeFilters(state.filters), url ? 1 : 0);
+    const { search, count } = codesQuery(state);
+    assert.equal(count, expected);
+    const params = new URLSearchParams(search);
+    for (const key of ["isReserved", "jobId"]) {
+      assert.deepEqual(params.getAll(key), new URLSearchParams(expected).getAll(key));
+    }
+  }
+});
+
+test("выбор и сброс задания сохраняют режим резерва, смена режима убирает задание", () => {
+  const start = new URLSearchParams("tab=codes&page=4&isReserved=true&ic=0001");
+  const selected = updateCodesParams(start, "jobId", "42");
+  assert.equal(selected.has("page"), false);
+  assert.equal(selected.has("isReserved"), false);
+  assert.equal(selected.get("jobId"), "42");
+  assert.equal(codesQuery(readCodesState(selected), { packageId: 7 }).count, "ic=0001&jobId=42&packageId=7");
+  const cleared = updateCodesParams(selected, "jobId", "");
+  assert.equal(cleared.has("jobId"), false);
+  assert.equal(cleared.get("isReserved"), "true");
+  for (const mode of ["false", "all"]) {
+    const next = updateCodesParams(selected, "isReserved", mode);
+    assert.equal(next.has("jobId"), false);
+    assert.equal(next.get("isReserved"), mode === "false" ? "false" : null);
+    assert.equal(next.get("tab"), "codes");
+    assert.equal(next.get("ic"), "0001");
+  }
+  assert.equal(resetCodesFilters(selected).toString(), "tab=codes");
+});
+
+test("во вкладке задания режим резерва из ссылки не влияет на поиск", () => {
+  const link = new URLSearchParams("isReserved=false&jobId=11");
+  assert.equal(codesQuery(readCodesState(link), { jobId: 42 }).count, "jobId=42");
+});
+
+test("прямой ввод ID задания допускает только положительные int и необязательный #", () => {
+  for (const value of ["42", " #42 ", "0042"]) assert.equal(parseJobId(value), 42);
+  for (const value of ["", "#", "0", "-1", "4.2", "L3-42", "2147483648"]) {
+    assert.equal(parseJobId(value), undefined);
+  }
 });
