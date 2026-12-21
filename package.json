@@ -5,6 +5,8 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "dev:admin": "vite --mode admin",
+    "build:admin": "tsc -b && vite build --mode admin --outDir dist-admin",
     "build": "tsc -b && vite build",
     "test:pack-graph": "node --experimental-strip-types --test scripts/pack-graph.test.mjs",
     "test:marking-codes": "node --experimental-strip-types --test scripts/marking-codes.test.mjs",

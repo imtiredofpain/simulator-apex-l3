@@ -85,7 +85,7 @@ const ProfileSection: React.FC<SectionRendererProps> = ({ t }) => {
           variant="default"
           className="px-5 mt-2"
           onClick={() => {
-            window.location.href = '/login'; // или navigate('/login')
+            window.location.href = `${import.meta.env.BASE_URL}sign-in`;
           }}
         >
           <LogOut className="w-4 h-4 mr-2" />

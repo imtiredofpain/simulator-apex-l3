@@ -18,7 +18,7 @@ export function AuthShell({ children }: { children?: React.ReactNode }) {
           <header className="z-10 col-span-full flex items-center justify-between px-4 py-4 sm:px-8 sm:py-6 lg:absolute lg:inset-x-0 lg:top-1">
             <div className="flex items-center gap-2 text-2xl font-semibold tracking-tight">
               <span className="auth-brand">
-                <img src="/apex_icon.svg" alt="" className="size-6" />
+                <img src={`${import.meta.env.BASE_URL}apex_icon.svg`} alt="" className="size-6" />
               </span>
               Apex{" "}
               <span className="text-sm font-medium tracking-normal text-muted-foreground">

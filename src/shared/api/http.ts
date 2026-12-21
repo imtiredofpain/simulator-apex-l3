@@ -5,7 +5,7 @@ let _axios: AxiosInstance | null = null;
 const getAxios = () => {
   if (_axios) return _axios;
   _axios = axios.create({
-    baseURL: import.meta.env.VITE_API_URL || "http://chekyshka.mrdn.cloud/api",
+    baseURL: import.meta.env.MODE === 'admin' && import.meta.env.PROD ? '/api' : import.meta.env.VITE_API_URL || '/api',
     timeout: 300000,
   });
   // Интерсепторы: авторизация/ошибки

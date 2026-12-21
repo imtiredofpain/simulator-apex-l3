@@ -14,7 +14,7 @@ export const setAxiosInn = (inn: string | null) => {
 };
 
 export const apiClientInn: AxiosInstance = axios.create({
-  baseURL: import.meta.env.VITE_API_URL || 'http://chekyshka.mrdn.cloud/api',
+  baseURL: import.meta.env.MODE === 'admin' && import.meta.env.PROD ? '/api' : import.meta.env.VITE_API_URL || '/api',
   timeout: 15000,
   headers: {
     'Content-Type': 'application/json',

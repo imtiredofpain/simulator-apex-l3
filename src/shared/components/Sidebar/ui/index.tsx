@@ -54,7 +54,7 @@ function ExpandedMenu({ instant }: { instant: boolean }) {
       }}
     >
       <div className="nav-wordmark">
-        {isMobile && <img src="/apex_icon.svg" alt="" className="size-6" />}
+        {isMobile && <img src={`${import.meta.env.BASE_URL}apex_icon.svg`} alt="" className="size-6" />}
         Apex <span>L3</span>
       </div>
       <UserProfile />
@@ -95,7 +95,7 @@ export function AppSidebar() {
           <nav className="apex-rail" aria-label={open ? "Управление окном" : "Основная навигация"}>
             <div className="rail-track">
               <div className="rail-brand">
-                <img src="/apex_icon.svg" alt={open ? "" : "Apex L3"} className="size-7" />
+                <img src={`${import.meta.env.BASE_URL}apex_icon.svg`} alt={open ? "" : "Apex L3"} className="size-7" />
               </div>
               <WorkspaceTools />
               <AnimatePresence initial={false}>
