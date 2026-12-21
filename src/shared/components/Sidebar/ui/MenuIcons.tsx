@@ -143,6 +143,17 @@ export function PackageIcon(props: IconProps) {
   );
 }
 
+export function AuditIcon(props: IconProps) {
+  return (
+    <Outline {...props}>
+      <path d="M3 11a9 9 0 1 1 2.4 7.1M3 6v5h5" />
+      <path d="M12 7v5l3 2">
+        <Move attr="d" values="M12 7v5l3 2;M12 7v5l-3 2;M12 7v5l3 2" times="0;.48;1" />
+      </path>
+    </Outline>
+  );
+}
+
 export function LogIcon(props: IconProps) {
   return (
     <Outline {...props}>

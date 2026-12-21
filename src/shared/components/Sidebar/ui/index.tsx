@@ -6,6 +6,8 @@ import platform from "platform";
 import { Sidebar, SidebarContent, SidebarGroup, useSidebar } from "@shared/components/ui/sidebar";
 import { useIsFullscreen } from "@shared/hooks/useIsFullscreen";
 import { sidebarMenuConfig } from "@shared/config/sidebarMenu";
+import { PATHS } from "@shared/config/pathRoute";
+import { usePermissions } from "@shared/api/hooks/usePermissions";
 import { SidebarActions, UserProfile } from "./Footer";
 import { NavCollapsible } from "./NavCollapsible";
 import NavBar from "./NavBar";
@@ -13,11 +15,15 @@ import { NavCollapsibleAsync } from "./NavCollapsibleAsync";
 
 function Sections({ expanded }: { expanded: boolean }) {
   const { simple, groups, async: reports } = sidebarMenuConfig;
+  const access = usePermissions();
+  const visible = access.isSuccess && access.data.has("Audit.View")
+    ? simple
+    : simple.filter(({ to }) => to !== PATHS.auditLogs.main);
   return (
     <SidebarContent className="gap-0">
       <SidebarGroup className="gap-1 p-0">
         {expanded && <p className="nav-section">Рабочая область</p>}
-        <NavBar isOpen={expanded} routes={simple} />
+        <NavBar isOpen={expanded} routes={visible} />
       </SidebarGroup>
       <SidebarGroup className="nav-management gap-1 p-0">
         {expanded && <p className="nav-section">Управление</p>}

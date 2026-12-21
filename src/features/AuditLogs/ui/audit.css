@@ -1,0 +1,80 @@
+.audit-events {
+  container-type: inline-size;
+}
+.audit-message {
+  display: flex;
+  min-height: 12rem;
+  padding: 1.5rem;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  color: var(--muted-foreground);
+  font-size: 0.875rem;
+}
+.audit-table :is(th, td) {
+  padding: 0.875rem 0.625rem;
+  overflow-wrap: anywhere;
+}
+.audit-table th {
+  font-weight: 500;
+}
+.audit-table :is(th, td):first-child {
+  padding-left: 1.25rem;
+}
+.audit-table td:nth-child(4) {
+  font-size: 0.8125rem;
+}
+
+@container (max-width: 860px) {
+  .audit-table,
+  .audit-table tbody {
+    display: block;
+  }
+  .audit-table thead {
+    display: none;
+  }
+  .audit-table tbody tr {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto 2rem;
+    grid-template-areas: "time result more" "action action action" "actor actor actor" "org org org" "text text text";
+    align-items: center;
+    gap: 0.5rem;
+    padding: 1rem;
+  }
+  .audit-table tbody td:nth-child(n) {
+    padding: 0;
+    min-width: 0;
+  }
+  .audit-table td:nth-child(1) {
+    grid-area: time;
+  }
+  .audit-table td:nth-child(2) {
+    grid-area: result;
+  }
+  .audit-table td:nth-child(3) {
+    grid-area: actor;
+  }
+  .audit-table td:nth-child(4) {
+    grid-area: org;
+    color: var(--muted-foreground);
+  }
+  .audit-table td:nth-child(5) {
+    grid-area: action;
+  }
+  .audit-table td:nth-child(6) {
+    grid-area: text;
+  }
+  .audit-table td:nth-child(7) {
+    grid-area: more;
+  }
+  .audit-table :is(td:nth-child(3) > div, td:nth-child(5)) {
+    display: flex;
+    gap: 0.5rem;
+    align-items: baseline;
+    flex-wrap: wrap;
+  }
+  .audit-table td p {
+    margin: 0;
+  }
+}

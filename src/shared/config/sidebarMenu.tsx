@@ -5,6 +5,7 @@ import {
   ScannerIcon,
   PackageIcon,
   LogIcon,
+  AuditIcon,
   ControlsIcon,
   StackIcon,
   ReportsIcon,
@@ -53,6 +54,11 @@ export const sidebarMenuConfig: {
       title: "Журнал API",
       icon: LogIcon,
       to: PATHS.apiLogs.main,
+    },
+    {
+      title: "Журнал действий",
+      icon: AuditIcon,
+      to: PATHS.auditLogs.main,
     },
   ],
   groups: [
