@@ -106,26 +106,25 @@ export function initLowFpsWatcher(
   sampleMs = 3000
 ): () => void {
   let rafId = 0;
-  const deltas: number[] = [];
-  let last = performance.now();
+  const frames: number[] = [];
+  const reset = () => { frames.length = 0; };
 
-  const tick = (t: number) => {
-    const dt = t - last;
-    last = t;
-    deltas.push(dt);
-    // window до sampleMs
-    while (deltas.length > 2 && deltas.reduce((a, b) => a + b, 0) > sampleMs) {
-      deltas.shift();
+  const tick = (time: number) => {
+    frames.push(time);
+    // Оставляем один кадр перед границей окна. Первый кадр загрузки
+    // и время в фоновой вкладке не должны отключать анимации.
+    while (frames.length > 1 && frames[1] <= time - sampleMs) frames.shift();
+    const elapsed = time - frames[0];
+    if (elapsed >= sampleMs) {
+      const fps = ((frames.length - 1) * 1000) / elapsed;
+      usePowerSavingStore.getState().updateSignals({ lowFps: fps < thresholdFps });
     }
-    const total = deltas.reduce((a, b) => a + b, 0);
-    const avg = total / Math.max(1, deltas.length);
-    const fps = 1000 / avg;
-
-    const low = fps < thresholdFps;
-    usePowerSavingStore.getState().updateSignals({ lowFps: low });
-
     rafId = requestAnimationFrame(tick);
   };
+  document.addEventListener('visibilitychange', reset);
   rafId = requestAnimationFrame(tick);
-  return () => cancelAnimationFrame(rafId);
+  return () => {
+    cancelAnimationFrame(rafId);
+    document.removeEventListener('visibilitychange', reset);
+  };
 }
