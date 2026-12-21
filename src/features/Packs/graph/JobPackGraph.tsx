@@ -1,3 +1,5 @@
+import { levels } from "@shared/lib/packLevel";
+import { PackLevelLabel } from "@shared/components/PackLevel";
 import { useEffect, useId, useState } from "react";
 import type { FormEvent } from "react";
 import { PackDetailsLink } from "../ui/PackDetailsLink";
@@ -35,7 +37,6 @@ import {
   MAX_GRAPH_NODES,
   MAX_ROOT_PAGE,
   normalizeRootPageSize,
-  packLevel,
   ROOT_PAGE_SIZE,
   ROOT_PAGE_SIZE_OPTIONS,
 } from "./model";
@@ -440,14 +441,9 @@ function JobPackGraphContent({ jobId, inn }: { jobId: number; inn: string }) {
           <div className="border-b border-border/60 p-4">
             <h3 className="text-sm font-semibold">Пакет на холсте</h3>
             {selected ? (
-              <div className="mt-4 space-y-4">
+              <div key={selected.id} className="reveal mt-4 space-y-4">
                 <div className="flex items-center justify-between">
-                  <span
-                    className="pack-graph-legend-level"
-                    data-tone={packLevel(selected.packageLevel).tone}
-                  >
-                    {packLevel(selected.packageLevel).name}
-                  </span>
+                  <PackLevelLabel level={selected.packageLevel} />
                   <span className="font-mono text-sm">#{selected.id}</span>
                 </div>
                 <dl className="space-y-3 text-sm">
@@ -605,14 +601,8 @@ function JobPackGraphContent({ jobId, inn }: { jobId: number; inn: string }) {
             </div>
           </div>
           <div className="flex flex-wrap gap-2 border-t border-border/60 p-4">
-            {[40, 30, 25, 20, 10].map((level) => (
-              <span
-                key={level}
-                className="pack-graph-legend-level"
-                data-tone={packLevel(level).tone}
-              >
-                {packLevel(level).name}
-              </span>
+            {[...levels].reverse().map(({ id }) => (
+              <PackLevelLabel key={id} level={id} />
             ))}
           </div>
         </aside>

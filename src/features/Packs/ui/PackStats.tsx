@@ -1,3 +1,5 @@
+import { PackLevelLabel } from "@shared/components/PackLevel";
+import { ChartColumn, Layers3, CircleDot, Factory, Flag } from "lucide-react";
 import { useQueryPackStats } from "../hooks/useQueryPackStats";
 import { Card, CardContent, CardHeader, CardTitle } from "@shared/components/ui/card";
 import { Skeleton } from "@shared/components/ui/skeleton";
@@ -70,10 +72,10 @@ function PackStats({ jobId }: PackStatsProps) {
   }
 
   return (
-    <div className="space-y-4">
+    <div className="reveal-group space-y-4">
       <Card>
         <CardHeader>
-          <CardTitle>Общая статистика</CardTitle>
+          <CardTitle className="flex items-center gap-2"><ChartColumn className="size-4 text-primary" />Общая статистика</CardTitle>
         </CardHeader>
         <CardContent>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -91,13 +93,13 @@ function PackStats({ jobId }: PackStatsProps) {
 
       <Card>
         <CardHeader>
-          <CardTitle>По уровням</CardTitle>
+          <CardTitle className="flex items-center gap-2"><Layers3 className="size-4 text-primary" />По уровням</CardTitle>
         </CardHeader>
         <CardContent>
           <div className="space-y-2">
             {stats.byLevel.map((item, index) => (
               <div key={index} className="flex justify-between items-center">
-                <span className="text-sm">{item.level}</span>
+                <PackLevelLabel level={item.level} />
                 <span className="font-semibold">{item.count}</span>
               </div>
             ))}
@@ -107,7 +109,7 @@ function PackStats({ jobId }: PackStatsProps) {
 
       <Card>
         <CardHeader>
-          <CardTitle>По статусам</CardTitle>
+          <CardTitle className="flex items-center gap-2"><CircleDot className="size-4 text-primary" />По статусам</CardTitle>
         </CardHeader>
         <CardContent>
           <div className="space-y-2">
@@ -123,7 +125,7 @@ function PackStats({ jobId }: PackStatsProps) {
 
       <Card>
         <CardHeader>
-          <CardTitle>По статусам производства</CardTitle>
+          <CardTitle className="flex items-center gap-2"><Factory className="size-4 text-primary" />По статусам производства</CardTitle>
         </CardHeader>
         <CardContent>
           <div className="space-y-2">
@@ -139,7 +141,7 @@ function PackStats({ jobId }: PackStatsProps) {
 
       <Card>
         <CardHeader>
-          <CardTitle>Флаги</CardTitle>
+          <CardTitle className="flex items-center gap-2"><Flag className="size-4 text-primary" />Флаги</CardTitle>
         </CardHeader>
         <CardContent>
           <div className="grid grid-cols-2 md:grid-cols-3 gap-4">

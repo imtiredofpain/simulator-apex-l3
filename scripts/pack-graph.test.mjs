@@ -15,6 +15,24 @@ import {
   readPackGraph,
 } from "../src/features/Packs/graph/model.ts";
 
+import { packLevel } from "../src/shared/lib/packLevel.ts";
+
+test("граф и карточки одинаково распознают код и название каждого уровня", () => {
+  for (const [id, name] of [[10, "UNIT"], [20, "GROUP"], [25, "SET"], [30, "BOX"], [40, "PALLET"]]) {
+    const level = packLevel(id);
+    assert.equal(level.name, name);
+    assert.equal(level.tone, name.toLowerCase());
+    assert.deepEqual(packLevel(String(id)), level);
+    assert.deepEqual(packLevel(` ${name.toLowerCase()} `), level);
+  }
+});
+
+test("неизвестный уровень сохраняет код и получает нейтральную иконку", () => {
+  assert.equal(packLevel(99).name, "99");
+  assert.equal(packLevel("OTHER").tone, "unknown");
+  assert.equal(packLevel("").name, "—");
+});
+
 const options = { jobId: 7, inn: "123", page: 1, expanded: {} };
 const pack = (id, parentId = null, packageLevel = 10, extra = {}) => ({
   id,

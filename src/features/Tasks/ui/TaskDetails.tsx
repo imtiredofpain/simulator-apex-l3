@@ -1,3 +1,5 @@
+import { levels } from "@shared/lib/packLevel";
+import { PackLevelLabel } from "@shared/components/PackLevel";
 import type { ReactNode } from "react";
 import { Link } from "react-router-dom";
 import {
@@ -102,16 +104,7 @@ const fieldLabels: Record<string, string> = {
 
 const packageLevelFallback: Record<string, string> = {
   "0": "Не определён",
-  "10": "Потребительская упаковка",
-  "20": "Групповая упаковка",
-  "25": "Набор",
-  "30": "Короб",
-  "40": "Паллета",
-  UNIT: "Потребительская упаковка",
-  GROUP: "Групповая упаковка",
-  SET: "Набор",
-  BOX: "Короб",
-  PALLET: "Паллета",
+  ...Object.fromEntries(levels.flatMap(({ id, name, label }) => [[id, label], [name, label]])),
 };
 
 function isRecord(value: unknown): value is UnknownRecord {
@@ -239,13 +232,13 @@ function Section({
   return (
     <section
       className={cn(
-        "rounded-2xl border border-border/70 bg-card/60 p-4 sm:p-5",
+        "app-surface p-4 sm:p-5",
         className,
       )}
     >
       <div className="mb-4 flex items-start gap-3">
         {icon && (
-          <div className="rounded-lg border border-border/60 bg-muted/30 p-2 text-muted-foreground">
+          <div className="pt-0.5 text-primary">
             {icon}
           </div>
         )}
@@ -723,7 +716,9 @@ function PackageMetadataCard({
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
           <div className="font-semibold">
-            {enumLabel(packageLevels, level, packageLevelFallback)}
+            <PackLevelLabel level={level} plain>
+              {enumLabel(packageLevels, level, packageLevelFallback)}
+            </PackLevelLabel>
           </div>
           <div className="mt-0.5 text-xs text-muted-foreground">
             Уровень {String(level)}
@@ -873,7 +868,9 @@ function PackagingTab({
                   <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
                     <div>
                       <div className="font-semibold">
-                        {enumLabel(packageLevels, level, packageLevelFallback)}
+                        <PackLevelLabel level={level} plain>
+                          {enumLabel(packageLevels, level, packageLevelFallback)}
+                        </PackLevelLabel>
                       </div>
                       <div className="text-xs text-muted-foreground">
                         Уровень {level}
@@ -905,7 +902,7 @@ function PackagingTab({
               Потребность, резервирование и параметры упаковочных уровней
             </p>
           </div>
-          <div className="grid gap-4 xl:grid-cols-2">
+          <div className="reveal-group grid gap-4 xl:grid-cols-2">
             {metadata.map(([level, value]) => (
               <PackageMetadataCard
                 key={level}

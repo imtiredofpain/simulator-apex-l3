@@ -27,7 +27,8 @@ import {
   TabsTrigger,
 } from "@shared/components/ui/tabs";
 import { PATHS } from "@shared/config/pathRoute";
-import { packLevel } from "../graph/model";
+import { packLevel } from "@shared/lib/packLevel";
+import { PackLevelIcon, PackLevelLabel } from "@shared/components/PackLevel";
 import { dateTime, Field, ReadState, StatusBadge } from "../details/components";
 import { usePackInformation, usePackRelatedEntity } from "../details/queries";
 import type { PackContext, PackInformation } from "../details/types";
@@ -101,9 +102,7 @@ function PackInformationPage({ context }: { context: PackContext }) {
     <SimplePage
       title={
         <div className="flex items-center gap-3">
-          <span className="rounded-xl border border-primary/20 bg-primary/10 p-2.5 text-primary">
-            <Box className="size-5" />
-          </span>
+          <PackLevelIcon level={pack?.packageLevel ?? 0} className="size-6" />
           <span>
             Пакет{" "}
             <span className="text-muted-foreground">#{context.packId}</span>
@@ -118,9 +117,9 @@ function PackInformationPage({ context }: { context: PackContext }) {
                 <section className="overflow-hidden rounded-2xl border border-border/70 bg-card/70">
                   <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border/60 bg-primary/5 px-5 py-3">
                     <div className="flex flex-wrap items-center gap-2">
-                      <Badge variant="outline">
+                      <PackLevelLabel level={pack.packageLevel}>
                         {level?.name} · {levelLabel}
-                      </Badge>
+                      </PackLevelLabel>
                       <StatusBadge value={pack.status} values={statuses} />
                       <span className="text-xs text-muted-foreground">
                         Производство:
@@ -286,16 +285,18 @@ function PackOverview({
       : `Задание #${pack.reservedForJobId}`;
   return (
     <div className="grid gap-5 xl:grid-cols-2">
-      <section className="rounded-2xl border border-border/70 bg-card/60 p-5">
+      <section className="app-surface p-5">
         <h2 className="mb-4 flex items-center gap-2 font-semibold">
           <Box className="size-4 text-primary" />
           Упаковка и связи
         </h2>
-        <dl className="grid gap-3 sm:grid-cols-2">
+        <dl className="grid gap-x-6 gap-y-3 sm:grid-cols-2">
           <Field label="ID пакета" mono>
             {pack.id}
           </Field>
-          <Field label="Уровень упаковки">{levelLabel}</Field>
+          <Field label="Уровень упаковки">
+            <PackLevelLabel level={pack.packageLevel} plain>{levelLabel}</PackLevelLabel>
+          </Field>
           <Field label="ИНН" mono>
             {pack.inn}
           </Field>
@@ -348,12 +349,12 @@ function PackOverview({
           </Field>
         </dl>
       </section>
-      <section className="rounded-2xl border border-border/70 bg-card/60 p-5">
+      <section className="app-surface p-5">
         <h2 className="mb-4 flex items-center gap-2 font-semibold">
           <ScanLine className="size-4 text-primary" />
           Код маркировки
         </h2>
-        <dl className="grid gap-3 sm:grid-cols-2">
+        <dl className="grid gap-x-6 gap-y-3 sm:grid-cols-2">
           <Field label="GTIN" mono>
             {pack.code?.gtin || "—"}
           </Field>

@@ -1,0 +1,26 @@
+[data-level="unit"] { --pack-color: var(--level-unit); }
+[data-level="group"] { --pack-color: var(--level-group); }
+[data-level="set"] { --pack-color: var(--level-set); }
+[data-level="box"] { --pack-color: var(--level-box); }
+[data-level="pallet"] { --pack-color: var(--level-pallet); }
+[data-level="unknown"] { --pack-color: var(--muted-foreground); }
+
+.level-icon { color: var(--pack-color); }
+.level-label {
+  display: inline-flex;
+  align-items: center;
+  vertical-align: middle;
+  gap: 0.4rem;
+}
+
+.level-badge {
+  border-radius: 6px;
+  padding: 4px 8px;
+  font-size: .73rem;
+  font-weight: 600;
+  line-height: 1.35;
+  letter-spacing: .015em;
+  color: var(--pack-color);
+  background: color-mix(in srgb, currentColor 8%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 14%, transparent);
+}

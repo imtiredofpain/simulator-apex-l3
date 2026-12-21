@@ -6,20 +6,8 @@
   touch-action: none;
   cursor: grab;
   background-color: var(--background);
-  background-image:
-    radial-gradient(
-      circle,
-      color-mix(in oklch, var(--foreground) 13%, transparent) 1px,
-      transparent 1px
-    ),
-    radial-gradient(
-      ellipse at 30% 15%,
-      color-mix(in oklch, var(--primary) 5%, transparent),
-      transparent 65%
-    );
-  background-size:
-    24px 24px,
-    100% 100%;
+  background-image: radial-gradient(circle, color-mix(in srgb, var(--foreground) 15%, transparent) 1px, transparent 1px);
+  background-size: 22px 22px;
 }
 .pack-graph-stage[data-dragging="true"] {
   cursor: grabbing;
@@ -41,48 +29,14 @@
   overflow: visible;
   pointer-events: none;
 }
-:is(.pack-graph-node, .pack-graph-legend-level)[data-tone="violet"] {
-  --pack-color: #8b5cf6;
-}
-:is(.pack-graph-node, .pack-graph-legend-level)[data-tone="blue"] {
-  --pack-color: #3b82f6;
-}
-:is(.pack-graph-node, .pack-graph-legend-level)[data-tone="amber"] {
-  --pack-color: #d97706;
-}
-:is(.pack-graph-node, .pack-graph-legend-level)[data-tone="cyan"] {
-  --pack-color: #0891b2;
-}
-:is(.pack-graph-node, .pack-graph-legend-level)[data-tone="emerald"] {
-  --pack-color: #059669;
-}
-.dark :is(.pack-graph-node, .pack-graph-legend-level)[data-tone="violet"] {
-  --pack-color: #b59aff;
-}
-.dark :is(.pack-graph-node, .pack-graph-legend-level)[data-tone="blue"] {
-  --pack-color: #73b0ff;
-}
-.dark :is(.pack-graph-node, .pack-graph-legend-level)[data-tone="amber"] {
-  --pack-color: #fbbf56;
-}
-.dark :is(.pack-graph-node, .pack-graph-legend-level)[data-tone="cyan"] {
-  --pack-color: #67d7e4;
-}
-.dark :is(.pack-graph-node, .pack-graph-legend-level)[data-tone="emerald"] {
-  --pack-color: #5edbb2;
-}
 .pack-graph-node {
   position: absolute;
   top: 0;
   left: 0;
   border: 1px solid color-mix(in oklch, var(--pack-color) 32%, var(--border));
-  border-radius: 13px;
-  background: linear-gradient(
-    130deg,
-    color-mix(in oklch, var(--pack-color) 7%, var(--card)),
-    var(--card) 80%
-  );
-  box-shadow: 0 5px 18px #0000000a;
+  border-radius: 10px;
+  background: var(--card);
+  box-shadow: var(--surface-shadow);
   color: var(--foreground);
   transition:
     border-color 200ms,
@@ -220,18 +174,6 @@
   font-size: 11px;
   color: var(--muted-foreground);
   pointer-events: none;
-}
-.pack-graph-legend-level {
-  display: inline-flex;
-  border: 1px solid color-mix(in oklch, var(--pack-color) 25%, transparent);
-  background: color-mix(in oklch, var(--pack-color) 8%, transparent);
-  color: var(--pack-color);
-  border-radius: 5px;
-  padding: 3px 6px;
-  font-size: 10px;
-  line-height: 14px;
-  font-weight: 600;
-  letter-spacing: 0.04em;
 }
 @media (max-width: 640px) {
   .pack-graph-hint {

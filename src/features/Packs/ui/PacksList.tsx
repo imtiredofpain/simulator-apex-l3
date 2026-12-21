@@ -22,7 +22,7 @@ import {
   SelectValue,
 } from "@shared/components/ui/select";
 import { dateTime, ReadState, StatusBadge } from "../details/components";
-import { packLevel } from "../graph/model";
+import { PackLevelLabel } from "@shared/components/PackLevel";
 import { CodesFilters } from "../search/CodesFilters";
 import { CodesCount } from "../search/CodesCount";
 import { activeFilters, ADVANCED_KEYS, PAGE_SIZES } from "../search/model";
@@ -248,17 +248,12 @@ function MarkingCodes({ inn }: { inn: string }) {
                               </p>
                             </td>
                             <td className="px-4 py-4">
-                              <Badge
-                                variant="outline"
-                                title={
-                                  levels?.[String(pack.packageLevel)]
-                                    ?.description ||
-                                  packLevel(pack.packageLevel).label
-                                }
+                              <PackLevelLabel
+                                level={pack.packageLevel}
+                                title={levels?.[String(pack.packageLevel)]?.description}
                               >
-                                {levels?.[String(pack.packageLevel)]?.name ||
-                                  packLevel(pack.packageLevel).name}
-                              </Badge>
+                                {levels?.[String(pack.packageLevel)]?.name}
+                              </PackLevelLabel>
                             </td>
                             <td className="px-4 py-4">
                               <StatusBadge

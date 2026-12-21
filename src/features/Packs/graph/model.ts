@@ -1,3 +1,4 @@
+import { packLevel } from "../../../shared/lib/packLevel.ts";
 import type {
   GraphPack,
   LinkChange,
@@ -56,23 +57,6 @@ export function readGraphSpacing(raw: string | null): GraphSpacing {
   } catch {
     return { ...DEFAULT_GRAPH_SPACING };
   }
-}
-
-const levels: Record<string, { name: string; label: string; tone: string }> = {
-  "40": { name: "PALLET", label: "Паллета", tone: "violet" },
-  "30": { name: "BOX", label: "Короб", tone: "blue" },
-  "25": { name: "SET", label: "Набор", tone: "amber" },
-  "20": { name: "GROUP", label: "Группа", tone: "cyan" },
-  "10": { name: "UNIT", label: "Единица", tone: "emerald" },
-};
-
-export function packLevel(value: number | string) {
-  return (
-    levels[String(value)] ??
-    Object.values(levels).find(
-      (level) => level.name === String(value).toUpperCase(),
-    ) ?? { name: String(value), label: "Упаковка", tone: "blue" }
-  );
 }
 
 export function linkChanges(

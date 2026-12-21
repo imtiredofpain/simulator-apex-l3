@@ -1,9 +1,7 @@
 import { useState } from "react";
-import { Box, ScanLine } from "lucide-react";
+import { PackLevelLabel } from "@shared/components/PackLevel";
 import useEnum from "@shared/api/hooks/enums/useEnum";
 import type { EnumUnit } from "@shared/api/hooks/enums/types";
-import { Badge } from "@shared/components/ui/badge";
-import { packLevel } from "../graph/model";
 import { PackDetailsLink } from "../ui/PackDetailsLink";
 import { PageControls, ReadState, StatusBadge } from "./components";
 import { usePackChildren } from "./queries";
@@ -56,13 +54,6 @@ export function PackChildren({
                 >
                   <td className="max-w-sm px-5 py-4">
                     <div className="flex items-start gap-2">
-                      <span className="mt-0.5 text-primary">
-                        {packLevel(pack.packageLevel).name === "UNIT" ? (
-                          <ScanLine className="size-4" />
-                        ) : (
-                          <Box className="size-4" />
-                        )}
-                      </span>
                       <div className="min-w-0">
                         <PackDetailsLink
                           packId={pack.id}
@@ -80,9 +71,7 @@ export function PackChildren({
                     </div>
                   </td>
                   <td className="px-5 py-4">
-                    <Badge variant="outline">
-                      {packLevel(pack.packageLevel).name}
-                    </Badge>
+                    <PackLevelLabel level={pack.packageLevel} />
                   </td>
                   <td className="px-5 py-4">
                     <StatusBadge value={pack.status} values={statuses} />

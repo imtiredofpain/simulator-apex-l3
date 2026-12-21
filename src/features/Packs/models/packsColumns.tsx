@@ -1,3 +1,4 @@
+import { PackLevelLabel } from "@shared/components/PackLevel";
 import type { PackDto } from "../types";
 import { createColumnHelperExt, type ColumnDefExt } from "@mrdn/app-common";
 import { Link } from "react-router-dom";
@@ -9,6 +10,7 @@ import type { TaskDto } from "@features/Tasks/types";
 
 interface PackRow {
   id: PackDto["id"];
+  packageLevel: PackDto["packageLevel"];
   level: EnumUnit;
   status: EnumUnit<{
     color: string;
@@ -30,7 +32,7 @@ const packsColumns: Array<ColumnDefExt<PackRow>> = [
     // },
     cell: (info) => (
       <Link
-        className="underline font-bold text-cyan-700"
+        className="underline font-medium text-primary"
         to={PATHS.packs.byId(info.row.original.id)}
       >
         {info.getValue()}
@@ -41,9 +43,9 @@ const packsColumns: Array<ColumnDefExt<PackRow>> = [
     header: 'Уровень упаковки',
     cell: (info) => {
       return (
-        <div title={info.row.original.level.name}>
-          {info.row.original.level?.description}
-        </div>
+        <PackLevelLabel level={info.row.original.packageLevel} plain title={info.getValue()?.name}>
+          {info.getValue()?.description}
+        </PackLevelLabel>
       );
     },
   }) as ColumnDefExt<PackRow, unknown>,

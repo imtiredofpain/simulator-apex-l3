@@ -1,3 +1,4 @@
+import { PackLevelLabel } from "@shared/components/PackLevel";
 import { useState } from "react";
 import { Bug, ChevronDown, RotateCcw, ShieldAlert } from "lucide-react";
 import { toast } from "sonner";
@@ -158,7 +159,7 @@ function Counters({
       <div className="grid gap-2 sm:grid-cols-2">
         {items.map(([name, value]) => (
           <div key={name} className="flex justify-between gap-3 text-sm">
-            <span className="text-muted-foreground">{name}</span>
+            <PackLevelLabel level={name} plain />
             <span className="font-medium">{value}</span>
           </div>
         ))}
@@ -237,9 +238,9 @@ function DebugCommandResult({
         <div className="space-y-2">
           {Object.entries(result.levels).map(([name, level]) => (
             <div key={name} className="rounded-md border p-3 text-sm">
-              <div className="mb-2 font-medium">Уровень {level.level}</div>
+              <div className="mb-2 font-medium"><PackLevelLabel level={level.level} /></div>
               <div className="grid gap-1 text-muted-foreground sm:grid-cols-2">
-                <span>Родительский уровень: {level.parentLevel ?? "—"}</span>
+                <span>Родительский уровень: {level.parentLevel ? <PackLevelLabel level={level.parentLevel} plain /> : "—"}</span>
                 <span>Родителей: {level.parentCount}</span>
                 <span>Назначено дочерних: {level.childrenAssigned}</span>
                 <span>Вместимость: {level.capacity}</span>

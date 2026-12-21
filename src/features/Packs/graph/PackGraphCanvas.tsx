@@ -1,15 +1,15 @@
+import { packLevel } from "@shared/lib/packLevel";
+import { PackLevelIcon } from "@shared/components/PackLevel";
+import { usePowerSavingStore, selectEnabled } from "@shared/processes/power-saving/model/store";
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { PointerEvent } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import {
-  Box,
-  Boxes,
   ChevronDown,
   ChevronRight,
   Crosshair,
   Minus,
   Plus,
-  ScanLine,
   SlidersHorizontal,
 } from "lucide-react";
 import { Button } from "@shared/components/ui/button";
@@ -24,7 +24,6 @@ import {
   layoutPackGraph,
   NODE_HEIGHT,
   NODE_WIDTH,
-  packLevel,
   readGraphSpacing,
 } from "./model";
 import type { GraphPack, LinkChange } from "./types";
@@ -70,7 +69,8 @@ export function PackGraphCanvas({
     () => layoutPackGraph(nodes, collapsed, spacing),
     [nodes, collapsed, spacing],
   );
-  const reduceMotion = useReducedMotion();
+  const powerSaving = usePowerSavingStore(selectEnabled);
+  const reduceMotion = useReducedMotion() || powerSaving;
   const container = useRef<HTMLDivElement>(null);
   const drag = useRef<{
     x: number;
@@ -242,7 +242,7 @@ export function PackGraphCanvas({
       .reverse()
       .map((change) => [change.childId, change]),
   );
-  const duration = reduceMotion ? 0 : 0.55;
+  const duration = reduceMotion ? 0 : 0.34;
 
   return (
     <div
@@ -343,12 +343,6 @@ export function PackGraphCanvas({
         <AnimatePresence>
           {layout.nodes.map(({ pack, x, y }) => {
             const level = packLevel(pack.packageLevel);
-            const Icon =
-              level.name === "UNIT"
-                ? ScanLine
-                : level.name === "PALLET"
-                  ? Boxes
-                  : Box;
             const change = recent.get(pack.id);
             const isOpen =
               expanded.includes(pack.id) && !collapsed.includes(pack.id);
@@ -356,7 +350,7 @@ export function PackGraphCanvas({
               <motion.div
                 key={pack.id}
                 className="pack-graph-node"
-                data-tone={level.tone}
+                data-level={level.tone}
                 data-selected={selectedId === pack.id}
                 data-change={
                   change
@@ -382,7 +376,7 @@ export function PackGraphCanvas({
                 >
                   <span className="pack-graph-node-heading">
                     <span className="pack-graph-icon">
-                      <Icon size={18} />
+                      <PackLevelIcon level={pack.packageLevel} className="size-[18px]" />
                     </span>
                     <span className="pack-graph-level">{level.name}</span>
                     <span className="pack-graph-node-id">#{pack.id}</span>

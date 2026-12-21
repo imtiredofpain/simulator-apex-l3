@@ -24,10 +24,10 @@ export function Field({
   mono?: boolean;
 }) {
   return (
-    <div className="min-w-0 rounded-xl border border-border/60 bg-muted/15 p-4">
+    <div className="min-w-0 border-t border-border/70 pt-3 pb-2">
       <dt className="text-sm text-muted-foreground">{label}</dt>
       <dd
-        className={`mt-2 break-all text-sm font-medium ${mono ? "font-mono" : ""}`}
+        className={`mt-1.5 [overflow-wrap:anywhere] text-sm font-medium ${mono ? "font-mono" : ""}`}
       >
         {children ?? "—"}
       </dd>
@@ -54,7 +54,10 @@ export function StatusBadge({
       className="max-w-full whitespace-normal text-left"
       style={
         validColor
-          ? { color: validColor, backgroundColor: `${validColor}20` }
+          ? {
+              color: `color-mix(in srgb, ${validColor} 52%, var(--foreground))`,
+              backgroundColor: `${validColor}20`,
+            }
           : undefined
       }
     >
