@@ -1,14 +1,17 @@
 @import "tailwindcss";
+@import "../../assets/fonts/golos/index.css";
+@import "./motion.css";
 
 @source "../../../node_modules/@mrdn/app-common";
 @source "../../../node_modules/@mrdn/app-common/dist";
 
 @plugin "tailwindcss-animate";
-/* @import "tw-animate-css"; */
 
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {
+  --font-sans: "Golos Text Variable", "Segoe UI", sans-serif;
+  --radius-2xl: calc(var(--radius) + 6px);
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
@@ -47,118 +50,146 @@
 }
 
 :root {
-  --radius: 0.875rem;
-  --background: oklch(0.968 0.009 259);
-  --foreground: oklch(0.215 0.032 263);
-  --card: oklch(0.995 0.004 259);
-  --card-foreground: oklch(0.215 0.032 263);
-  --popover: oklch(0.995 0.004 259);
-  --popover-foreground: oklch(0.215 0.032 263);
-  --primary: oklch(0.555 0.205 274);
-  --primary-foreground: oklch(0.99 0.005 259);
-  --secondary: oklch(0.93 0.018 263);
-  --secondary-foreground: oklch(0.27 0.04 263);
-  --muted: oklch(0.94 0.012 259);
-  --muted-foreground: oklch(0.49 0.035 263);
-  --accent: oklch(0.92 0.035 268);
-  --accent-foreground: oklch(0.37 0.13 274);
-  --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.875 0.018 263);
-  --input: oklch(0.875 0.018 263);
-  --ring: oklch(0.61 0.18 274);
-  --chart-1: oklch(0.59 0.22 274);
-  --chart-2: oklch(0.69 0.15 194);
-  --chart-3: oklch(0.73 0.17 151);
-  --chart-4: oklch(0.76 0.17 76);
-  --chart-5: oklch(0.65 0.2 25);
-  --sidebar: oklch(0.17 0.035 264);
-  --sidebar-foreground: oklch(0.91 0.018 259);
-  --sidebar-primary: oklch(0.68 0.17 274);
-  --sidebar-primary-foreground: oklch(0.99 0.005 259);
-  --sidebar-accent: oklch(0.25 0.055 268);
-  --sidebar-accent-foreground: oklch(0.98 0.008 259);
-  --sidebar-border: oklch(0.3 0.035 264);
-  --sidebar-ring: oklch(0.68 0.17 274);
+  color-scheme: light;
+  --radius: .625rem;
+  --background: #e8e9eb;
+  --foreground: #202124;
+  --card: #f5f6f7;
+  --card-foreground: var(--foreground);
+  --popover: #fafafa;
+  --popover-foreground: var(--foreground);
+  --primary: #176957;
+  --primary-foreground: white;
+  --action: #28292e;
+  --secondary: #e4e6e9;
+  --secondary-foreground: #2a2b31;
+  --muted: #e3e5e8;
+  --muted-foreground: #62656d;
+  --accent: #dcebe6;
+  --accent-foreground: #174e43;
+  --destructive: #b13644;
+  --border: #d3d5d9;
+  --input: #c9cbd0;
+  --ring: #228871;
+  --chart-1: #337a6d;
+  --chart-2: #687694;
+  --chart-3: #c19259;
+  --chart-4: #917da2;
+  --chart-5: #bc5962;
+  --sidebar: #edeef0;
+  --sidebar-foreground: var(--foreground);
+  --sidebar-primary: var(--primary);
+  --sidebar-primary-foreground: var(--primary-foreground);
+  --sidebar-accent: #dedfe3;
+  --sidebar-accent-foreground: var(--foreground);
+  --sidebar-border: #d2d4d7;
+  --sidebar-ring: var(--ring);
+  --desktop: #ced0d4;
+  --edge-light: #ffffffeb;
+  --edge-dark: #21243420;
+  --lift: #292b3414;
+  --surface-shadow: inset 0 1px var(--edge-light), 0 2px 3px #31343b05, 0 6px 16px #36394506;
+  --nav-highlight: linear-gradient(110deg, #f3f4f4, #d3e6e1);
+  --level-unit: #067867;
+  --level-group: #0f728a;
+  --level-set: #995909;
+  --level-box: #385fa7;
+  --level-pallet: #7454a2;
 }
 
 .dark {
-  --background: oklch(0.135 0.025 264);
-  --foreground: oklch(0.94 0.012 259);
-  --card: oklch(0.18 0.029 264);
-  --card-foreground: oklch(0.95 0.012 259);
-  --popover: oklch(0.195 0.032 264);
-  --popover-foreground: oklch(0.95 0.012 259);
-  --primary: oklch(0.68 0.185 274);
-  --primary-foreground: oklch(0.99 0.005 259);
-  --secondary: oklch(0.235 0.032 264);
-  --secondary-foreground: oklch(0.93 0.014 259);
-  --muted: oklch(0.225 0.025 264);
-  --muted-foreground: oklch(0.69 0.03 259);
-  --accent: oklch(0.27 0.07 270);
-  --accent-foreground: oklch(0.94 0.02 259);
-  --destructive: oklch(0.66 0.2 25);
-  --border: oklch(0.29 0.034 264);
-  --input: oklch(0.29 0.034 264);
-  --ring: oklch(0.68 0.185 274);
-  --chart-1: oklch(0.68 0.185 274);
-  --chart-2: oklch(0.72 0.145 194);
-  --chart-3: oklch(0.74 0.16 151);
-  --chart-4: oklch(0.79 0.16 76);
-  --chart-5: oklch(0.7 0.19 25);
-  --sidebar: oklch(0.105 0.026 264);
-  --sidebar-foreground: oklch(0.89 0.02 259);
-  --sidebar-primary: oklch(0.7 0.18 274);
-  --sidebar-primary-foreground: oklch(0.99 0.005 259);
-  --sidebar-accent: oklch(0.235 0.065 270);
-  --sidebar-accent-foreground: oklch(0.98 0.008 259);
-  --sidebar-border: oklch(0.255 0.033 264);
-  --sidebar-ring: oklch(0.7 0.18 274);
+  color-scheme: dark;
+  --background: #1d1e21;
+  --foreground: #f0f0f2;
+  --card: #26272b;
+  --popover: #303136;
+  --primary: #8edbc3;
+  --primary-foreground: #102823;
+  --action: #197461;
+  --secondary: #393a40;
+  --secondary-foreground: #f0f0f2;
+  --muted: #323339;
+  --muted-foreground: #b1b2bb;
+  --accent: #2b443f;
+  --accent-foreground: #ace6d4;
+  --destructive: #f78390;
+  --border: #3a3b41;
+  --input: #4a4b52;
+  --ring: #76c9b0;
+  --chart-1: #79c7af;
+  --chart-2: #8b9fc6;
+  --chart-3: #deb780;
+  --chart-4: #b7a2d4;
+  --chart-5: #e67c8b;
+  --sidebar: #26272a;
+  --sidebar-accent: #36373c;
+  --sidebar-border: #393a40;
+  --desktop: #141518;
+  --edge-light: #ffffff15;
+  --edge-dark: #00000052;
+  --lift: #00000030;
+  --surface-shadow: inset 0 1px #ffffff08, 0 4px 12px #0000000c;
+  --nav-highlight: linear-gradient(110deg, #393a40, #354943);
+  --level-unit: #8dd9bc;
+  --level-group: #82ccd9;
+  --level-set: #eab66b;
+  --level-box: #a4c0ef;
+  --level-pallet: #cab4e4;
 }
 
 @layer base {
   * {
     @apply border-border outline-ring/50;
+    scrollbar-width: thin;
+    scrollbar-color: color-mix(in srgb, var(--muted-foreground) 34%, transparent) transparent;
   }
 
   body {
-    @apply bg-background text-foreground antialiased;
-    font-family: "Segoe UI Variable", "Segoe UI", system-ui, sans-serif;
-    background-image:
-      radial-gradient(circle at 78% -10%, color-mix(in oklch, var(--primary) 12%, transparent) 0, transparent 32rem),
-      linear-gradient(color-mix(in oklch, var(--foreground) 3%, transparent) 1px, transparent 1px),
-      linear-gradient(90deg, color-mix(in oklch, var(--foreground) 3%, transparent) 1px, transparent 1px);
-    background-size: auto, 32px 32px, 32px 32px;
+    @apply bg-background text-foreground font-sans antialiased;
+    font-variant-numeric: tabular-nums;
   }
 
   ::selection {
-    background: color-mix(in oklch, var(--primary) 35%, transparent);
+    background: color-mix(in srgb, var(--primary) 25%, transparent);
   }
+
+  button:enabled, [role="button"]:not([aria-disabled="true"]) { cursor: pointer; }
+  svg.lucide { stroke-width: 1.75; }
 }
 
 @layer components {
-  .control-surface {
-    background:
-      linear-gradient(135deg, color-mix(in oklch, var(--primary) 7%, transparent), transparent 40%),
-      color-mix(in oklch, var(--background) 92%, transparent);
-  }
-
-  .control-panel {
-    border: 1px solid color-mix(in oklch, var(--border) 82%, transparent);
-    background: color-mix(in oklch, var(--card) 88%, transparent);
-    box-shadow: 0 18px 48px color-mix(in oklch, black 9%, transparent);
-    backdrop-filter: blur(18px);
-  }
-
-  .metric-glow {
-    box-shadow:
-      inset 0 1px 0 color-mix(in oklch, white 7%, transparent),
-      0 18px 40px color-mix(in oklch, black 10%, transparent);
-  }
-
   .technical-label {
-    font-size: 0.68rem;
-    font-weight: 700;
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
+    font-size: 0.72rem;
+    line-height: 1.45;
+    font-weight: 550;
+    letter-spacing: 0.01em;
   }
+
+  .app-surface {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: calc(var(--radius) + 6px);
+    box-shadow: var(--surface-shadow);
+  }
+
+  .page-heading {
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+    min-width: 0;
+    font-size: clamp(1.45rem, 1rem + 1vw, 2.1rem);
+    line-height: 1.28;
+    letter-spacing: -0.035em;
+    font-weight: 500;
+    overflow-wrap: anywhere;
+  }
+
+  .page-heading > svg { color: var(--primary); flex-shrink: 0; }
+  .page-content { min-width: 0; }
+  .page-content :where(thead) { background: color-mix(in srgb, var(--muted) 55%, var(--card)); }
+  .page-content :where(tbody > tr) { transition: background-color 140ms; }
+  .page-content :where(tbody > tr:hover) { background-color: color-mix(in srgb, var(--primary) 4%, var(--card)); }
+  .page-content :where(th) { font-weight: 550; }
+  .page-content :where(a.underline) { color: var(--primary); text-underline-offset: 3px; }
+  .page-content :where(a.underline:not(:hover)) { text-decoration-color: transparent; }
 }

@@ -1,0 +1,152 @@
+/* Animate surfaces once on mount. Table rows are virtualized and may be recycled. */
+:root {
+  --settle: cubic-bezier(.2, .75, .25, 1);
+  --quick: 150ms;
+  --enter: 280ms;
+}
+
+@keyframes reveal {
+  from { opacity: 0; translate: 0 7px; }
+  to { opacity: 1; translate: 0 0; }
+}
+@keyframes appear {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes expand-menu {
+  from { height: 0; opacity: 0; }
+  to { height: var(--radix-collapsible-content-height); opacity: 1; }
+}
+@keyframes collapse-menu {
+  from { height: var(--radix-collapsible-content-height); opacity: 1; }
+  to { height: 0; opacity: 0; }
+}
+@keyframes profile-nod {
+  0%, 100% { translate: 0 0; }
+  35% { translate: 0 4px; }
+  68% { translate: 0 -1.5px; }
+}
+@keyframes grow-bar {
+  from { scale: 0 1; }
+  to { scale: 1 1; }
+}
+@keyframes draw-mark {
+  from { stroke-dashoffset: 1; }
+  to { stroke-dashoffset: 0; }
+}
+@keyframes stack-cartons {
+  from { opacity: 0; translate: 0 -28px; }
+  to { opacity: 1; translate: 0 0; }
+}
+@keyframes select-icon {
+  0% { scale: .85; }
+  60% { scale: 1.1; }
+  100% { scale: 1; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html:not(.power-saving) {
+    .carton-layer { animation: stack-cartons 550ms var(--settle) backwards; }
+    .carton-upper { animation-delay: 155ms; }
+    .drawing-guide { animation: draw-mark 720ms var(--settle) backwards; }
+    @media (min-width: 768px) {
+      .apex-shell > [data-state] > div,
+      .apex-workspace, .apex-shell::before {
+        transition-duration: 260ms;
+        transition-timing-function: cubic-bezier(.2, .7, .25, 1);
+      }
+      .apex-workspace { transition-property: margin; }
+      .apex-shell::before { transition-property: opacity; }
+      .rail-caption { animation: appear 160ms ease-out 160ms backwards; }
+    }
+    .page-frame, .reveal, [data-slot="tabs-content"][data-state="active"] {
+      animation: reveal var(--enter) var(--settle) backwards;
+    }
+    .page-frame > .page-content, .reveal-data {
+      animation: appear 260ms var(--settle) 45ms backwards;
+    }
+    .reveal-group > * { animation: reveal var(--enter) var(--settle) backwards; }
+    .reveal-group > :nth-child(2) { animation-delay: 45ms; }
+    .reveal-group > :nth-child(3) { animation-delay: 90ms; }
+    .reveal-group > :nth-child(4) { animation-delay: 135ms; }
+    [data-sidebar="group"] [data-slot="collapsible-content"] {
+      overflow: hidden;
+      animation: expand-menu 200ms var(--settle);
+    }
+    [data-sidebar="group"] [data-slot="collapsible-content"][data-state="closed"] {
+      animation: collapse-menu 165ms ease-in;
+    }
+    [data-slot="progress-indicator"], .distribution-bar {
+      transform-origin: left center;
+      animation: grow-bar 460ms var(--settle);
+    }
+    :is([data-slot="button"], [data-slot="tabs-trigger"], [data-sidebar="menu-button"], [data-sidebar="menu-sub-button"]) {
+      transition-property: background-color, border-color, color, box-shadow, scale;
+      transition-duration: var(--quick);
+      transition-timing-function: var(--settle);
+    }
+    [data-slot="button"]:not([data-sidebar="sidebar"] *):active:not(:disabled) { scale: .975; }
+    [data-slot="tabs-trigger"][data-state="active"] > svg,
+    [data-slot="checkbox"][data-state="checked"] svg {
+      animation: select-icon 230ms var(--settle);
+    }
+    [data-slot="button"]:not([data-sidebar="sidebar"] *) > svg:first-child,
+    .level-icon {
+      transition: scale 200ms var(--settle), color var(--quick), rotate 200ms var(--settle);
+    }
+    @media (hover: hover) {
+      [data-slot="button"]:not([data-sidebar="sidebar"] *):hover > svg:first-child:not(.animate-spin),
+      :is(.level-label, .pack-graph-node-main, .level-option):hover .level-icon { scale: 1.1; }
+      .nav-profile:hover .lucide-user-round circle { animation: profile-nod 600ms var(--settle); }
+    }
+    :is(.apex-rail, .apex-nav) {
+      svg { overflow: visible; }
+      :is(.lucide-settings, .lucide-sun, .lucide-moon, .lucide-log-out path, .lucide-panel-left-open path,
+          .lucide-panel-left-close path, .lucide-maximize path, .lucide-minimize path,
+          .lucide-chart-column path, .lucide-cpu rect, .lucide-factory path, .lucide-building-2 path) {
+        transition: translate 260ms var(--settle), rotate 380ms var(--settle), scale 300ms var(--settle);
+        transform-box: fill-box;
+        transform-origin: center;
+      }
+      :is(button, a):is(:hover, :focus-visible) {
+        .lucide-settings, .lucide-sun { rotate: 45deg; }
+        .lucide-moon { rotate: -22deg; }
+        .lucide-panel-left-close path:last-child { translate: -1.8px 0; }
+        .lucide-panel-left-open path:last-child { translate: 1.8px 0; }
+        .lucide-log-out path:not(:last-child) { translate: 2.5px 0; }
+        .lucide-maximize, .lucide-minimize {
+          --step: 1.5px;
+          &.lucide-minimize { --step: -1.5px; }
+          path:nth-child(1) { translate: calc(-1 * var(--step)) calc(-1 * var(--step)); }
+          path:nth-child(2) { translate: var(--step) calc(-1 * var(--step)); }
+          path:nth-child(3) { translate: calc(-1 * var(--step)) var(--step); }
+          path:nth-child(4) { translate: var(--step) var(--step); }
+        }
+        .lucide-cpu rect:last-child { rotate: 90deg; }
+        .lucide-chart-column path { transform-origin: bottom; }
+        .lucide-chart-column path:nth-child(2) { scale: 1 1.5; }
+        .lucide-chart-column path:nth-child(3) { scale: 1 .6; }
+        .lucide-chart-column path:nth-child(4) { scale: 1 2.1; }
+        .lucide-factory path:not(:nth-child(3)) { translate: 0 -2px; }
+        .lucide-building-2 path:nth-child(-n+2) { translate: 0 -1.5px; }
+      }
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: .01ms !important;
+    animation-delay: 0ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+.power-saving *, .power-saving *::before, .power-saving *::after {
+  animation-duration: .01ms !important;
+  animation-delay: 0ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: .01ms !important;
+  scroll-behavior: auto !important;
+}

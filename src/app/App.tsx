@@ -1,4 +1,6 @@
 import '../shared/styles/App.css';
+import { MotionConfig } from 'framer-motion';
+import { selectEnabled, usePowerSavingStore } from '@shared/processes/power-saving/model/store';
 import { ThemeProvider, useTheme } from '@features/Settings/providers/theme';
 import { QueryProvider } from './providers/query';
 import { Toaster } from 'sonner';
@@ -8,7 +10,7 @@ import { AppCommon } from './providers/appCommon';
 function App() {
   return (
     <QueryProvider>
-      <ThemeProvider defaultTheme="dark" storageKey="vite-ui-theme">
+      <ThemeProvider defaultTheme="light" storageKey="vite-ui-theme">
         <AppCommon>
           <AppData />
         </AppCommon>
@@ -19,14 +21,15 @@ function App() {
 
 const AppData = () => {
   const { theme } = useTheme();
+  const powerSaving = usePowerSavingStore(selectEnabled);
 
   return (
-    <>
-      <div className="fixed top-0 left-0 right-0 h-8 [-webkit-app-region:drag]" />
+    <MotionConfig reducedMotion={powerSaving ? "always" : "user"}>
+      <div className="pointer-events-none fixed top-0 left-0 right-0 h-8 [-webkit-app-region:drag]" />
       {/* <ConfirmationModalCloseApp /> */}
       <RouterProvider router={router} />
       <Toaster theme={theme} closeButton position="bottom-right" />
-    </>
+    </MotionConfig>
   );
 };
 

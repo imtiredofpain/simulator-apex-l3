@@ -1,3 +1,4 @@
+import { PageHeading } from '../PageHeading';
 import { Plus } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Button } from '../ui/button';
@@ -107,42 +108,39 @@ export function EntityList<T>({
   }, [isLoading]);
 
   return (
-    <Card className="border-0 shadow-none bg-transparent flex-1 h-full flex flex-col gap-0">
-      <CardHeader className="flex flex-row items-center justify-between pb-3">
-        <h1 className="text-2xl font-semibold tracking-tight">{title}</h1>
+    <Card className="page-frame flex h-full min-w-0 flex-1 flex-col gap-0 border-0 bg-transparent shadow-none">
+      <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-3 space-y-0 p-0 pb-5">
+        <PageHeading>{title}</PageHeading>
 
-        {has && (
-          <SearchInput
-            placeholder={search?.placeholder ?? 'Поиск...'}
-            value={query}
-            onChange={setQuery}
-            onPaste={(v) => {
-              setQuery(v.replaceAll(/\s+/g, ' ').trim());
-            }}
-            disabled={search?.disabled}
-            delay={search?.delay ?? 800}
-            className="max-w-[300px]!"
-          />
-        )}
-      </CardHeader>
-
-      {((!hiddenCreate && onCreate) || actionComponent) && (
-        <div className="px-6 pb-6 flex flex-wrap items-center gap-2">
+        <div className="flex min-w-0 flex-wrap items-center gap-3 max-sm:w-full sm:justify-end">
+          {has && (
+            <SearchInput
+              placeholder={search?.placeholder ?? 'Поиск...'}
+              value={query}
+              onChange={setQuery}
+              onPaste={(v) => {
+                setQuery(v.replaceAll(/\s+/g, ' ').trim());
+              }}
+              disabled={search?.disabled}
+              delay={search?.delay ?? 800}
+              className="sm:w-[300px]! sm:max-w-[320px]!"
+            />
+          )}
           {!hiddenCreate && onCreate && (
-            <Button
-              onClick={onCreate}
-              variant="submit"
-              className="dark:text-white"
-            >
-              <Plus className="w-4 h-4 mr-2" />
-              Создать
+            <Button onClick={onCreate} variant="submit">
+              <Plus />Создать
             </Button>
           )}
+        </div>
+      </CardHeader>
+
+      {actionComponent && (
+        <div className="pb-4 flex flex-wrap items-center gap-2">
           {actionComponent}
         </div>
       )}
 
-      <CardContent className="p-0 px-6 pb-6 flex-1" ref={panelRef}>
+      <CardContent className="page-content min-h-64 flex-1 p-0" ref={panelRef}>
         <SimleTable
           key={query || 'default'}
           rows={rows}

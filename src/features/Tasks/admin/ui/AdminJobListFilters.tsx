@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { Check, ChevronsUpDown, RotateCcw } from 'lucide-react';
+import { Check, ChevronsUpDown, CircleDot, Factory, RotateCcw } from 'lucide-react';
 import type { LineDto } from '@features/Lines/types';
 import type { EnumsUnits } from '@shared/api/hooks/enums/types';
 import { Button } from '@shared/components/ui/button';
@@ -89,7 +89,8 @@ export function AdminJobListFilters({
           onStatusChange(value === ALL_STATUSES ? undefined : Number(value))
         }
       >
-        <SelectTrigger className="w-[220px]">
+        <SelectTrigger className="w-[220px] max-w-full [&>span]:mr-auto">
+          <CircleDot aria-hidden />
           <SelectValue placeholder="Все статусы" />
         </SelectTrigger>
         <SelectContent>
@@ -110,9 +111,10 @@ export function AdminJobListFilters({
             role="combobox"
             aria-expanded={linesOpen}
             disabled={isLoadingLines}
-            className="w-[260px] justify-between font-normal"
+            className="w-[260px] max-w-full justify-between font-normal"
           >
-            <span className="truncate">
+            <Factory aria-hidden className="text-muted-foreground" />
+            <span className="mr-auto truncate">
               {isLoadingLines ? 'Загрузка линий…' : lineSummary}
             </span>
             <ChevronsUpDown className="opacity-50" />

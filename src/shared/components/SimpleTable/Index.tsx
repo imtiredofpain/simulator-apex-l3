@@ -43,7 +43,7 @@ export function SimleTable<T>(props: SimleTableProps<T>) {
           <div>Записей: {rows.length}</div>
         </div>
       )}
-      className="border rounded-md"
+      className="app-surface overflow-hidden"
       renderEmpty={() => {
         if (isValidElement(renderEmpty)) {
           return renderEmpty;

@@ -1,5 +1,5 @@
 import { cn } from "@shared/lib/utils";
-import { CircleQuestionMark, type LucideProps } from "lucide-react"
+import { Inbox, type LucideProps } from "lucide-react"
 import { memo, type ForwardRefExoticComponent, type RefAttributes } from "react"
 
 interface NoDataPreloaderProps {
@@ -16,21 +16,21 @@ interface NoDataPreloaderProps {
 
 function NoDataPreloader(props: NoDataPreloaderProps) {
   const {
-    icon: Icon = CircleQuestionMark,
+    icon: Icon = Inbox,
     classNameIcon = "",
     valueSearch,
-    title = "Нет данных!",
-    titleHasSearch = "Ничего не найдено!",
-    description = "Пожалуйста попробуйте еще раз или обратитесь к администратору системы!",
-    descriptionHasSearch = `По вашему запросу ничего не найдено. Пожалуйста попробуйте еще раз или обратитесь к администратору системы!`,
+    title = "Нет записей",
+    titleHasSearch = "Ничего не найдено",
+    description = "Здесь появятся данные, когда они будут доступны.",
+    descriptionHasSearch = "Измените поисковый запрос или сбросьте фильтры.",
   } = props;
   const hasSearch = !!valueSearch;
   return (
-    <div className="flex flex-col justify-center items-center text-center gap-6 p-4">
+    <div className="flex flex-col justify-center items-center text-center gap-3 p-4">
       <div>
         <Icon
           size={24}
-          className={cn("h-9 w-9 text-blue-500", classNameIcon)}
+          className={cn("h-8 w-8 text-muted-foreground", classNameIcon)}
         />
       </div>
       <div className="flex flex-col gap-1">
