@@ -67,8 +67,8 @@ function LoginForm() {
     reValidateMode: 'onChange',
     delayError: 400,
     defaultValues: {
-      login: import.meta.env.VITE_APP_LOGIN || '',
-      password: import.meta.env.VITE_APP_PASSWORD || '',
+      login: (import.meta.env.DEV && import.meta.env.VITE_APP_LOGIN) || '',
+      password: (import.meta.env.DEV && import.meta.env.VITE_APP_PASSWORD) || '',
     },
   });
 

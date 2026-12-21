@@ -9,7 +9,7 @@ export const LOGOUT_PARAM_NAME = "logout" as const;
 export interface UseLogoutUrlParamOptions {
   /** Имя параметра. По умолчанию `logout`. */
   paramName?: string;
-  /** Ожидаемое значение параметра. По умолчанию `token`. */
+  /** Ожидаемое значение параметра. По умолчанию `1`. */
   paramValue?: string;
   /** Как обновлять историю: `replace` (по умолчанию) или `push`. */
   historyMode?: "replace" | "push";
@@ -18,10 +18,10 @@ export interface UseLogoutUrlParamOptions {
 /**
  * Хук для чтения/управления параметром URL, который открывает модалку выхода.
  * Использует `react-router-dom` (`useSearchParams`) и сохраняет остальные параметры URL.
- * По умолчанию работает с `?logout=token`.
+ * По умолчанию работает с `?logout=1`.
  */
 export function useLogoutUrlParam(options?: UseLogoutUrlParamOptions) {
-  const LOGOUT_PARAM_VALUE = localStorage.getItem("token") || "";
+  const LOGOUT_PARAM_VALUE = "1";
   const name = options?.paramName ?? LOGOUT_PARAM_NAME;
   const value = options?.paramValue ?? LOGOUT_PARAM_VALUE;
   const replace = (options?.historyMode ?? "replace") === "replace";
