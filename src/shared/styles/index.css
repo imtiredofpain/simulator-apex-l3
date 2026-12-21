@@ -408,3 +408,43 @@
 .apex-nav [data-sidebar="menu-sub-button"] { padding-inline: 7px 3px; font-size: 13px; }
 .apex-nav [data-sidebar="menu-sub-button"] > svg { color: inherit; }
 .apex-nav [data-sidebar="menu-sub"] { margin-left: 19px; margin-right: 0; padding-inline: 5px 0; }
+
+.dashboard-tabs {
+  width: 100%;
+  gap: clamp(14px, 2.3vw, 36px);
+  border-radius: 0;
+  padding: 0;
+  background: transparent;
+  box-shadow: 0 1px var(--edge-light), inset 0 -1px var(--edge-dark);
+}
+.dashboard-tabs [data-slot="tabs-trigger"] {
+  flex: none;
+  padding: 6px 1px 12px;
+  border: none;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  position: relative;
+  outline-offset: -3px;
+}
+.dashboard-tabs [data-slot="tabs-trigger"]::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: 3px;
+  border-radius: 2px;
+  background: var(--foreground);
+  scale: 0 1;
+  transition: scale 200ms var(--settle);
+}
+.dashboard-tabs [data-state="active"]::after { scale: 1; }
+.dashboard-metric {
+  background: linear-gradient(130deg, var(--card), color-mix(in srgb, var(--background) 78%, var(--card)));
+  border-radius: 15px;
+  box-shadow: inset 1px 1px 1px var(--edge-light), inset 0 -1px 1px var(--edge-dark), 0 5px 12px var(--lift);
+}
+
+@media (max-width: 430px) {
+  .dashboard-tabs { gap: 12px; }
+  .dashboard-tabs [data-slot="tabs-trigger"] { font-size: 13px; gap: 4px; }
+}

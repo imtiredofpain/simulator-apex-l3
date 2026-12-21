@@ -16,7 +16,7 @@ export const DashboardRoutes = [
     permissions: [],
     groups: [],
     handle: {
-      crumb: () => 'Дашборд системы',
+      crumb: () => 'Обзор',
     },
   },
 ] as const satisfies readonly RouteConfig[];
