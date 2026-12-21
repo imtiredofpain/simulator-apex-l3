@@ -45,6 +45,10 @@ export const ADVANCED_KEYS: (keyof CodesFilters)[] = [
   "parentId",
 ];
 
+export function advancedKeys(inJob: boolean) {
+  return inJob ? ADVANCED_KEYS.filter((key) => key !== "sn" && key !== "hasError") : ADVANCED_KEYS;
+}
+
 function positive(value: string | null, fallback: number, max = 2147483647) {
   const number = Number(value);
   return value &&
@@ -120,7 +124,7 @@ export function updateCodesParams(
 
 export function resetCodesFilters(params: URLSearchParams) {
   const next = new URLSearchParams();
-  for (const key of ["size", "sortBy", "sortDesc"]) {
+  for (const key of ["size", "sortBy", "sortDesc", "tab"]) {
     const value = params.get(key);
     if (value !== null) next.set(key, value);
   }
@@ -143,9 +147,14 @@ function dayBoundary(value: string, end: boolean) {
   return date.toISOString();
 }
 
-export function codesQuery(state: CodesSearchState) {
+export type CodesScope = { packageId?: number; jobId?: number };
+
+export function codesQuery(state: CodesSearchState, scope: CodesScope = {}) {
   const params = new URLSearchParams();
-  const f = state.filters;
+  // Контекст открытой карточки важнее фильтров из адресной строки, в том числе после сброса.
+  const f = { ...state.filters };
+  if (scope.packageId !== undefined) f.packageId = String(scope.packageId);
+  if (scope.jobId !== undefined) f.jobId = String(scope.jobId);
   const set = (key: string, value: string | number | boolean) =>
     params.append(key, String(value));
   for (const key of ["ic", "gtin", "sn", "lotNumber"] as const)

@@ -9,5 +9,6 @@ export const tasksEndpoints = E((e) => ({
   update: e
     .patch('update', 'v1/jobs/:id')
     .deps([tag('jobs:byId'), tag('jobs:list')]),
+  codesExport: e.get('codesExport', 'v1/jobs/:id/codes/export').tag('jobs:codesExport'),
   action: e.post('action', 'v1/jobs/:id/action').deps([tag('jobs:byId')]),
 }));

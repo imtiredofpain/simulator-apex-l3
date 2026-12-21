@@ -1,6 +1,6 @@
 import { useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { useSearchParams } from "react-router-dom";
+import { useLocation, useSearchParams } from "react-router-dom";
 import getAxios from "@shared/api/http";
 import type { ApiEnvelope } from "@shared/api/contracts";
 import { useDebouncedValue } from "@shared/hooks/useDebouncedValue";
@@ -11,14 +11,26 @@ import {
   resetCodesFilters,
   updateCodesParams,
 } from "./model";
-import type { CodesFilters } from "./model";
+import type { CodesFilters, CodesScope } from "./model";
 
-export function useCodesSearch(inn: string) {
-  const [params, setParams] = useSearchParams();
-  const state = useMemo(() => readCodesState(params), [params]);
+export function useCodesSearch(inn: string, { packageId, jobId }: CodesScope) {
+  const [params, setSearchParams] = useSearchParams();
+  const location = useLocation();
+  const setParams = (next: URLSearchParams, options?: { replace: boolean }) =>
+    setSearchParams(next, { ...options, state: location.state });
+  const state = useMemo(() => {
+    const next = readCodesState(params);
+    if (packageId !== undefined) next.filters.packageId = "";
+    if (jobId !== undefined) {
+      next.filters.jobId = "";
+      next.filters.isReserved = "all";
+      if (next.filters.hasError === "false") next.filters.hasError = "all";
+    }
+    return next;
+  }, [params, packageId, jobId]);
   const built = useMemo(() => {
     try {
-      return { ...codesQuery(state), error: "" };
+      return { ...codesQuery(state, { packageId, jobId }), error: "" };
     } catch (error) {
       return {
         search: "",
@@ -26,7 +38,7 @@ export function useCodesSearch(inn: string) {
         error: error instanceof Error ? error.message : "Проверьте фильтры.",
       };
     }
-  }, [state]);
+  }, [state, packageId, jobId]);
   const settled = useDebouncedValue(built.search, 350);
   const waiting = settled !== built.search;
   const query = useQuery({
@@ -43,7 +55,9 @@ export function useCodesSearch(inn: string) {
         timeout: 30000,
       });
       return {
-        items: data.data.items.filter((item) => item.inn === inn),
+        items: data.data.items.filter((item) =>
+          item.inn === inn && (jobId === undefined || item.reservedForJobId === jobId),
+        ),
         hasNext: data.pagination.hasNext,
       };
     },

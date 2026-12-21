@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import { codesExportQuery } from "../src/features/Tasks/models/codesExport.ts";
 import {
   activeFilters,
   codesQuery,
@@ -139,4 +140,45 @@ test("пустые фильтры и отключённое ограничени
     ),
   );
   assert.equal(codesQuery(state).count, "");
+});
+
+test("в карточке упаковки поиск и подсчёт ограничены её ID даже после сброса фильтров", () => {
+  const params = new URLSearchParams("tab=codes&packageId=99&ic=0001");
+  const reset = resetCodesFilters(params);
+  assert.equal(reset.get("tab"), "codes");
+  for (const source of [params, reset]) {
+    const { search, count } = codesQuery(readCodesState(source), { packageId: 7 });
+    for (const query of [search, count]) {
+      assert.deepEqual(new URLSearchParams(query).getAll("packageId"), ["7"]);
+    }
+  }
+});
+
+test("вкладка кодов фиксирует задание для поиска, подсчёта и сброса фильтров", () => {
+  const params = new URLSearchParams("tab=codes&jobId=99&packageId=7&sn=0007&hasError=true&page=3&size=50&sortBy=status");
+  const scope = { jobId: 42 };
+  const { search, count } = codesQuery(readCodesState(params), scope);
+  for (const query of [search, count]) {
+    const values = new URLSearchParams(query);
+    assert.deepEqual(values.getAll("jobId"), ["42"]);
+    assert.equal(values.get("packageId"), "7");
+    assert.equal(values.get("sn"), "0007");
+    assert.equal(values.get("hasError"), "true");
+  }
+  assert.equal(new URLSearchParams(search).get("page"), "3");
+  assert.equal(new URLSearchParams(count).has("page"), false);
+  const reset = resetCodesFilters(params);
+  assert.equal(reset.get("tab"), "codes");
+  assert.equal(codesQuery(readCodesState(reset), scope).count, "jobId=42");
+  assert.throws(() => codesQuery(readCodesState(params), { jobId: 0 }), /целыми положительными/);
+});
+
+test("выгрузка задания передаёт формат, статусы и уровни упаковки", () => {
+  const { filters } = readCodesState(new URLSearchParams(
+    "ic=012&sn=034&hasError=true&statuses=0,2&productionStatuses=5&packageLevels=10&packageLevels=30",
+  ));
+  assert.deepEqual(codesExportQuery(0, filters), {
+    format: 0, packStatuses: [0, 2], productionStatuses: [5], packageLevels: [10, 30],
+  });
+  assert.equal(codesExportQuery(1, readCodesState(new URLSearchParams()).filters).packStatuses, undefined);
 });

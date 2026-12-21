@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, type ComponentProps, type ReactNode } from "react";
 import {
   ArrowDown,
   ArrowUp,
@@ -6,7 +6,6 @@ import {
   Inbox,
   Loader2,
   RefreshCw,
-  ScanLine,
 } from "lucide-react";
 import { useSelectedInn } from "@features/Organizations/store/useOrganizationsStore";
 import useEnum from "@shared/api/hooks/enums/useEnum";
@@ -25,9 +24,10 @@ import { dateTime, ReadState, StatusBadge } from "../details/components";
 import { PackLevelLabel } from "@shared/components/PackLevel";
 import { CodesFilters } from "../search/CodesFilters";
 import { CodesCount } from "../search/CodesCount";
-import { activeFilters, ADVANCED_KEYS, PAGE_SIZES } from "../search/model";
+import { activeFilters, advancedKeys, PAGE_SIZES } from "../search/model";
 import { useCodesSearch } from "../search/useCodesSearch";
-import { PackDetailsLink } from "./PackDetailsLink";
+import type { CodesFilters as Filters, CodesScope } from "../search/model";
+import { PackCodeRow } from "./PackCodeRow";
 
 function PacksList() {
   const inn = useSelectedInn();
@@ -45,11 +45,30 @@ function PacksList() {
   return <MarkingCodes key={inn} inn={inn} />;
 }
 
-function MarkingCodes({ inn }: { inn: string }) {
-  const search = useCodesSearch(inn);
+function EmbeddedCodes({ headerAction, contentComponent }: ComponentProps<typeof SimplePage>) {
+  return (
+    <div className="space-y-3">
+      <div className="flex justify-end">{headerAction}</div>
+      {contentComponent}
+    </div>
+  );
+}
+
+type MarkingCodesProps = CodesScope & {
+  inn: string;
+  canViewPackages?: boolean;
+  renderExportButton?: (filters: Filters) => ReactNode;
+};
+
+export function MarkingCodes({
+  inn, packageId, jobId, canViewPackages = false, renderExportButton,
+}: MarkingCodesProps) {
+  const inJob = jobId !== undefined;
+  const Page = inJob || packageId !== undefined ? EmbeddedCodes : SimplePage;
+  const search = useCodesSearch(inn, { packageId, jobId });
   const { state, query, waiting, error } = search;
   const [advanced, setAdvanced] = useState(
-    () => activeFilters(state.filters, ADVANCED_KEYS) > 0,
+    () => activeFilters(state.filters, advancedKeys(inJob)) > 0,
   );
   const [revision, setRevision] = useState(0);
   const statusQuery = useEnum<EnumUnit<{ color: string }>>({
@@ -102,33 +121,23 @@ function MarkingCodes({ inn }: { inn: string }) {
     </th>
   );
   return (
-    <SimplePage
-      title={
-        <div className="flex items-center gap-3">
-          <span className="rounded-xl border border-primary/20 bg-primary/10 p-2.5 text-primary">
-            <ScanLine className="size-5" />
-          </span>
-          <span>Коды маркировки</span>
+    <Page
+      title="Коды маркировки"
+      headerAction={
+        <div className="flex flex-wrap items-center justify-end gap-2 sm:gap-3">
+          <span className="text-xs text-muted-foreground">ИНН {inn}</span>
+          {renderExportButton?.(state.filters)}
+          <Button variant="outline" size="sm" disabled={busy || Boolean(error)} onClick={refresh}>
+            <RefreshCw className={query.isFetching ? "animate-spin" : ""} />
+            <span className={inJob ? "max-sm:sr-only" : undefined}>Обновить</span>
+          </Button>
         </div>
       }
       contentComponent={
         <div className="min-w-0 space-y-4">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <p className="text-sm text-muted-foreground">
-              Коды выбранной организации · ИНН{" "}
-              <span className="font-mono">{inn}</span>
-            </p>
-            <Button
-              variant="outline"
-              size="sm"
-              disabled={busy || Boolean(error)}
-              onClick={refresh}
-            >
-              <RefreshCw className={query.isFetching ? "animate-spin" : ""} />
-              Обновить
-            </Button>
-          </div>
           <CodesFilters
+            scopedToPackage={packageId !== undefined}
+            scopedToJob={inJob}
             filters={state.filters}
             update={search.update}
             reset={search.reset}
@@ -166,7 +175,7 @@ function MarkingCodes({ inn }: { inn: string }) {
             </p>
           )}
           <section
-            className="min-w-0 overflow-hidden rounded-2xl border border-border/70 bg-card/60"
+            className="app-surface min-w-0 overflow-hidden"
             aria-label="Список кодов маркировки"
             aria-busy={busy}
           >
@@ -177,7 +186,7 @@ function MarkingCodes({ inn }: { inn: string }) {
                   <Badge variant="secondary">{items.length} на странице</Badge>
                 )}
               </h2>
-              <span className="text-xs text-muted-foreground">
+              <span className="hidden text-xs text-muted-foreground sm:inline">
                 Нажмите на код, чтобы открыть карточку в новой вкладке
               </span>
             </div>
@@ -200,10 +209,10 @@ function MarkingCodes({ inn }: { inn: string }) {
               <ReadState query={query}>
                 {items.length ? (
                   <div className="w-full overflow-x-auto">
-                    <table className="w-full min-w-[1160px] text-left text-sm">
+                    <table className={`codes-table w-full ${inJob ? "min-w-[810px]" : "min-w-[1010px]"} [&_td:not(:first-child)]:px-2.5 [&_th:not(:first-child)]:px-2.5 text-left text-sm`}>
                       <thead className="border-b border-border/60 bg-muted/20 text-xs text-muted-foreground">
                         <tr>
-                          <th className="min-w-64 px-5 py-3 font-medium">
+                          <th className="min-w-60 px-5 py-3 font-medium">
                             Код маркировки / ID
                           </th>
                           <th className="px-4 py-3 font-medium">GTIN / SN</th>
@@ -213,41 +222,30 @@ function MarkingCodes({ inn }: { inn: string }) {
                             Производство
                           </th>
                           <th className="px-4 py-3 font-medium">Партия</th>
-                          <th className="px-4 py-3 font-medium">Произведён</th>
-                          <th className="px-4 py-3 font-medium">Годен до</th>
+                          {!inJob && (
+                            <>
+                              <th className="px-4 py-3 font-medium">Произведён</th>
+                              <th className="px-4 py-3 font-medium">Годен до</th>
+                            </>
+                          )}
                           {sortable("Создан", "createdAt")}
                         </tr>
                       </thead>
-                      <tbody className="divide-y divide-border/50">
+                      <tbody className="reveal-data divide-y divide-border/70">
                         {items.map((pack) => (
-                          <tr
+                          <PackCodeRow
                             key={pack.id}
-                            className="transition-colors hover:bg-muted/20"
+                            pack={pack}
+                            inJob={inJob}
+                            canViewPackages={canViewPackages}
                           >
-                            <td className="max-w-96 px-5 py-4">
-                              <PackDetailsLink
-                                packId={pack.id}
-                                inn={inn}
-                                className="max-w-full justify-start text-left"
-                              >
-                                <span className="break-all font-mono text-xs font-medium leading-relaxed">
-                                  {pack.code?.ic || `Пакет #${pack.id}`}
-                                </span>
-                              </PackDetailsLink>
-                              <div className="mt-1.5 flex flex-wrap gap-x-2 text-xs text-muted-foreground">
-                                <span className="font-mono">#{pack.id}</span>
-                                {pack.reservedForJobId !== null && (
-                                  <span>Задание #{pack.reservedForJobId}</span>
-                                )}
-                              </div>
-                            </td>
-                            <td className="px-4 py-4 font-mono text-xs">
+                            <td data-label="GTIN / SN" className="px-4 py-4 font-mono text-xs">
                               <p>{pack.code?.gtin || "—"}</p>
                               <p className="mt-1 text-muted-foreground">
                                 {pack.code?.sn || "—"}
                               </p>
                             </td>
-                            <td className="px-4 py-4">
+                            <td data-label="Уровень" className="px-4 py-4">
                               <PackLevelLabel
                                 level={pack.packageLevel}
                                 title={levels?.[String(pack.packageLevel)]?.description}
@@ -255,31 +253,35 @@ function MarkingCodes({ inn }: { inn: string }) {
                                 {levels?.[String(pack.packageLevel)]?.name}
                               </PackLevelLabel>
                             </td>
-                            <td className="px-4 py-4">
+                            <td data-label="Статус L4" className="px-4 py-4">
                               <StatusBadge
                                 value={pack.status}
                                 values={statuses}
                               />
                             </td>
-                            <td className="px-4 py-4">
+                            <td data-label="Производство" className="px-4 py-4">
                               <StatusBadge
                                 value={pack.productionStatus}
                                 values={productionStatuses}
                               />
                             </td>
-                            <td className="max-w-40 break-words px-4 py-4 text-xs">
+                            <td data-label="Партия" className="max-w-40 break-words px-4 py-4 text-xs">
                               {pack.code?.lotNumber || "—"}
                             </td>
-                            <td className="px-4 py-4 text-xs text-muted-foreground">
-                              {dateTime(pack.code?.productionTime)}
-                            </td>
-                            <td className="px-4 py-4 text-xs text-muted-foreground">
-                              {dateTime(pack.code?.expirationTime)}
-                            </td>
-                            <td className="px-4 py-4 text-xs text-muted-foreground">
+                            {!inJob && (
+                              <>
+                                <td data-label="Произведён" className="px-4 py-4 text-xs text-muted-foreground">
+                                  {dateTime(pack.code?.productionTime)}
+                                </td>
+                                <td data-label="Годен до" className="px-4 py-4 text-xs text-muted-foreground">
+                                  {dateTime(pack.code?.expirationTime)}
+                                </td>
+                              </>
+                            )}
+                            <td data-label="Создан" className="px-4 py-4 text-xs text-muted-foreground">
                               {dateTime(pack.createdAt)}
                             </td>
-                          </tr>
+                          </PackCodeRow>
                         ))}
                       </tbody>
                     </table>
@@ -291,7 +293,9 @@ function MarkingCodes({ inn }: { inn: string }) {
                       Коды маркировки не найдены
                     </p>
                     <p className="text-sm text-muted-foreground">
-                      Измените фильтры или выберите другую организацию.
+                      {inJob
+                        ? "Для этого задания нет кодов с выбранными параметрами."
+                        : "Измените фильтры или выберите другую организацию."}
                     </p>
                   </div>
                 )}

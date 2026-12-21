@@ -1,7 +1,9 @@
 import { levels } from "@shared/lib/packLevel";
 import { PackLevelLabel } from "@shared/components/PackLevel";
 import type { ReactNode } from "react";
-import { Link } from "react-router-dom";
+import { Link, useLocation, useSearchParams } from "react-router-dom";
+import { usePermissions } from "@shared/api/hooks/usePermissions";
+import CodesTab from "./CodesTab";
 import {
   CalendarDays,
   Check,
@@ -14,6 +16,7 @@ import {
   Info,
   Link2,
   Package,
+  ScanBarcode,
   Settings2,
   X,
 } from "lucide-react";
@@ -1033,10 +1036,26 @@ function TaskDetails({
     name: "emission-method",
   });
   const documentCount = job.documents?.length ?? 0;
+  const { data: permissions } = usePermissions();
+  const canViewCodes = permissions?.has("Packs.View") ?? false;
+  const [params, setParams] = useSearchParams();
+  const location = useLocation();
+  const tab = params.get("tab") ?? "overview";
+  const allowedTabs = ["overview", "settings", "packaging", "documents", "pack-graph", "raw"];
+  if (canViewCodes) allowedTabs.push("codes");
 
   return (
-    <Tabs defaultValue="overview" className="w-full">
-      <TabsList className="h-auto w-full flex-wrap justify-start gap-1 bg-muted/50 p-1">
+    <Tabs
+      className="w-full min-w-0"
+      value={allowedTabs.includes(tab) ? tab : "overview"}
+      onValueChange={(value) => {
+        const next = new URLSearchParams(params);
+        if (value === "overview") next.delete("tab");
+        else next.set("tab", value);
+        setParams(next, { replace: true, state: location.state });
+      }}
+    >
+      <TabsList className="h-auto w-full flex-wrap justify-start gap-1 bg-muted/50 p-1 xl:max-2xl:[&>button]:px-2">
         <TabsTrigger value="overview" className="flex-none px-3">
           <Info />
           Обзор
@@ -1056,6 +1075,12 @@ function TaskDetails({
             {documentCount}
           </Badge>
         </TabsTrigger>
+        {canViewCodes && (
+          <TabsTrigger value="codes" className="flex-none px-3">
+            <ScanBarcode />
+            Коды
+          </TabsTrigger>
+        )}
         <TabsTrigger value="pack-graph" className="flex-none px-3">
           <GitBranch />
           Связи пакетов
@@ -1095,6 +1120,15 @@ function TaskDetails({
       <TabsContent value="documents" className="mt-2">
         <DocumentsTab documents={job.documents} />
       </TabsContent>
+      {canViewCodes && (
+        <TabsContent value="codes" className="mt-2 min-w-0">
+          <CodesTab
+            jobId={job.id}
+            canViewPackages={permissions?.has("Packages.View") ?? false}
+            canExport={permissions?.has("Jobs.View") ?? false}
+          />
+        </TabsContent>
+      )}
       <TabsContent value="pack-graph" className="mt-2">
         <JobPackGraph jobId={job.id} />
       </TabsContent>

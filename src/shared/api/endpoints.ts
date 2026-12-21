@@ -7,6 +7,7 @@ import { controlModulesEndpoints } from "@features/ControlModules";
 import { organizationsEndpoints } from "@features/Organizations";
 import { productsEndpoints } from "@features/Products";
 import { apiLogsEndpoints } from "@features/ApiLogs";
+import { permissionsEndpoints } from "./hooks/permissionsEndpoints";
 import { enumsEndpoints } from "./hooks/enums/endpoints";
 import { packagesEndpoints } from "@features/Packages";
 import { tasksEndpoints } from '@features/Tasks/endpoints';
@@ -29,6 +30,7 @@ export const endpoints = assembleEndpoints({
   organizations: organizationsEndpoints,
   products: productsEndpoints,
   apiLogs: apiLogsEndpoints,
+  permissions: permissionsEndpoints,
   enums: enumsEndpoints,
   documents: documentsEndpoints,
   packs: packsEndpoints,
