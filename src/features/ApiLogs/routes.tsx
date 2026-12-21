@@ -19,7 +19,7 @@ export const ApiLogsRoutes = [
       innRequired: true,
     },
     handle: {
-      crumb: () => 'API логи',
+      crumb: () => 'Журнал API',
     },
   },
 ] as const satisfies readonly RouteConfig[];

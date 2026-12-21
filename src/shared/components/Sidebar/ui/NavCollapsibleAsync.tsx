@@ -26,6 +26,7 @@ export function NavCollapsibleAsync({
     const Component = route.component;
     const isActive =
       location.pathname === route.to || location.pathname.startsWith(`${route.to}/`);
+    if (!isOpen) return <NavBar key={route.title} isOpen={false} routes={[route]} />;
     return (
       <SidebarMenu key={route.title}>
         <Collapsible
@@ -34,22 +35,19 @@ export function NavCollapsibleAsync({
           defaultOpen={isActive}
           className="group/collapsible"
         >
-          <SidebarMenuItem className={isOpen ? "" : "flex justify-center"}>
-            {!isOpen && <NavBar isOpen={isOpen} routes={[
-              { title: route.title, to: route.to, icon: route.icon }
-            ]} />}
-            {isOpen && <CollapsibleTrigger asChild>
+          <SidebarMenuItem>
+            <CollapsibleTrigger asChild>
               <SidebarMenuButton
                 tooltip={route.title}
                 size="md"
                 isActive={isActive}
-                className="h-11 rounded-xl px-3 text-sidebar-foreground/65 hover:text-white data-[active=true]:bg-sidebar-accent data-[active=true]:text-white data-[active=true]:shadow-[inset_3px_0_0_var(--sidebar-primary)]"
+                className="nav-item"
               >
-                {route.icon && <route.icon className="w-5.5! h-5.5!" />}
-                {isOpen && <span>{route.title}</span>}
+                {route.icon && <route.icon className="size-[18px]!" />}
+                <span>{route.title}</span>
                 <ChevronRight className="ml-auto transition-transform duration-200 group-data-[state=open]/collapsible:rotate-90" />
               </SidebarMenuButton>
-            </CollapsibleTrigger>}
+            </CollapsibleTrigger>
             <CollapsibleContent>
               <Component isOpen={isOpen} />
             </CollapsibleContent>

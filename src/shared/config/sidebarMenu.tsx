@@ -1,13 +1,15 @@
 import {
-  ClipboardList,
-  Code,
-  ScanLine,
-  LogsIcon,
-  Shredder,
-  SlidersHorizontal,
-  SquareSquare,
-  BarChart3,
-} from "lucide-react";
+  OverviewIcon,
+  TasksIcon,
+  GenerateIcon,
+  ScannerIcon,
+  PackageIcon,
+  LogIcon,
+  ControlsIcon,
+  StackIcon,
+  ReportsIcon,
+} from "@shared/components/Sidebar/ui/MenuIcons";
+import { sectionIcons } from "./sectionIcons";
 import type {
   SidebarGroupComponentItem,
   SidebarGroupItem,
@@ -23,72 +25,65 @@ export const sidebarMenuConfig: {
 } = {
   simple: [
     {
-      title: "Дашборд системы",
-      icon: BarChart3,
+      title: "Обзор",
+      icon: OverviewIcon,
       to: PATHS.dashboard,
     },
     {
       title: "Задания",
-      icon: ClipboardList,
+      icon: TasksIcon,
       to: PATHS.tasks.main,
     },
     {
       title: "Генерация кодов",
-      icon: Code,
+      icon: GenerateIcon,
       to: PATHS.codeGeneration.main,
     },
     {
       title: "Коды маркировки",
-      icon: ScanLine,
+      icon: ScannerIcon,
       to: PATHS.packs.main,
     },
     {
-      title: "ApiLogs",
-      icon: LogsIcon,
+      title: "Упаковки",
+      icon: PackageIcon,
+      to: PATHS.packages.main,
+    },
+    {
+      title: "Журнал API",
+      icon: LogIcon,
       to: PATHS.apiLogs.main,
     },
-    // {
-    //   title: "Материалы",
-    //   icon: Group,
-    //   to: PATHS.materials.main,
-    // },
-    // {
-    //   title: "Упаковка",
-    //   icon: Package,
-    //   to: PATHS.packages.main,
-    // },
-    // {
-    //   title: "Продукция",
-    //   icon: ShoppingBasketIcon,
-    //   to: PATHS.products.main,
-    // },
   ],
   groups: [
     {
       title: "Конфигурация",
-      icon: SlidersHorizontal,
+      icon: ControlsIcon,
       children: [
         {
           title: "Организация",
+          icon: sectionIcons[PATHS.organizations.main],
           to: PATHS.organizations.main,
         },
         {
           title: "Модули управления",
+          icon: sectionIcons[PATHS.controlModules.main],
           to: PATHS.controlModules.main,
         },
         {
           title: "Линии",
+          icon: sectionIcons[PATHS.lines.main],
           to: PATHS.lines.main,
         },
       ],
     },
     {
       title: "Пакеты",
-      icon: SquareSquare,
+      icon: StackIcon,
       children: [
         {
           title: "Статистика",
-          icon: BarChart3,
+          icon: sectionIcons[PATHS.packs.stats],
           to: PATHS.packs.stats,
         },
       ],
@@ -97,7 +92,7 @@ export const sidebarMenuConfig: {
   async: [
     {
       title: "Отчёты",
-      icon: Shredder,
+      icon: ReportsIcon,
       to: PATHS.reports.main,
       component: ReportsSideBarList,
     },

@@ -25,7 +25,6 @@ import {
   BreadcrumbPage,
   BreadcrumbSeparator,
 } from '@shared/components/ui/breadcrumb';
-import { PATHS } from '@shared/config/pathRoute';
 import {
   Select,
   SelectContent,
@@ -37,7 +36,7 @@ import {
 import { useSelectedInn, useSetSelectedInn } from '@features/Organizations';
 import { useQueryOrganizations } from '@features/Organizations/hooks/useQueryOrganizations';
 import { useNow } from '@mrdn/app-common';
-import { Activity, Building2, Clock3 } from 'lucide-react';
+import { Building2, Clock3, House } from 'lucide-react';
 
 /** ================= Типы крошек (без any) ================= */
 type CrumbMeta = { title?: string };
@@ -91,7 +90,7 @@ const CurrentTime = memo(function CurrentTime() {
     <time
       dateTime={now.toISOString()}
       title={now.toLocaleString('ru-RU')}
-      className="hidden items-center gap-1.5 rounded-full border border-border/70 bg-card/75 px-3 py-1.5 text-xs font-semibold text-foreground/70 tabular-nums xl:flex"
+      className="hidden items-center gap-2 text-xs font-medium text-muted-foreground tabular-nums xl:flex"
     >
       <Clock3 className="size-3.5" />
       {timeFormatter.format(now)}
@@ -200,15 +199,16 @@ function HeaderBar() {
 
   return (
     <header
-      className="app-shell__header sticky top-0 z-30 flex h-16 w-full shrink-0 select-none items-center border-b border-border/60 bg-background/78 px-3 backdrop-blur-xl transition-all duration-300 lg:px-5"
+      className="app-shell__header z-30 flex h-16 w-full shrink-0 items-center gap-3 px-4 sm:px-6 xl:px-8"
     >
       <div className="flex min-w-0 flex-1 items-center justify-between">
         <div className="flex min-w-0 items-center gap-3 [-webkit-app-region:no-drag]">
-          <SidebarTrigger className="size-9 rounded-xl border border-border/70 bg-card/75 shadow-sm hover:bg-accent" />
-          <div className="hidden h-6 w-px bg-border/70 sm:block" />
+          <SidebarTrigger className="-ml-2 size-9 text-muted-foreground hover:bg-muted md:hidden" />
+          <div className="hidden h-6 w-px bg-border/70 sm:max-md:block" />
+          <Link to="/" className="text-muted-foreground sm:hidden" aria-label="Главная"><House size={16} /></Link>
           <span
             ref={containerRef}
-            className="block min-w-0 max-w-[40vw] text-sm font-medium text-foreground/60 sm:max-w-[46vw] lg:max-w-[52vw]"
+            className="hidden min-w-0 overflow-hidden text-[13px] sm:block font-medium text-muted-foreground"
           >
             <Breadcrumb>
               <BreadcrumbList
@@ -233,7 +233,7 @@ function HeaderBar() {
                       <>
                         <BreadcrumbItem className="whitespace-nowrap">
                           <BreadcrumbLink asChild className="whitespace-nowrap">
-                            <Link to={PATHS.home}>Главная</Link>
+                            <Link to="/" aria-label="Главная"><House size={16} /></Link>
                           </BreadcrumbLink>
                         </BreadcrumbItem>
                         <BreadcrumbSeparator />
@@ -260,11 +260,11 @@ function HeaderBar() {
                       <DropdownMenu>
                         <DropdownMenuTrigger className="flex items-center gap-1 whitespace-nowrap">
                           <BreadcrumbEllipsis className="size-4" />
-                          <span className="sr-only">Toggle menu</span>
+                          <span className="sr-only">Раскрыть путь</span>
                         </DropdownMenuTrigger>
                         <DropdownMenuContent align="start">
                           <DropdownMenuItem asChild>
-                            <Link to="/">Главная</Link>
+                            <Link to="/" aria-label="Главная"><House size={16} /></Link>
                           </DropdownMenuItem>
                           <DropdownMenuItem asChild>
                             <Link to={first.path}>{renderLabel(first)}</Link>
@@ -285,7 +285,7 @@ function HeaderBar() {
                               asChild
                               className="whitespace-nowrap"
                             >
-                              <Link to="/">Главная</Link>
+                              <Link to="/" aria-label="Главная"><House size={16} /></Link>
                             </BreadcrumbLink>
                           </BreadcrumbItem>
                           <BreadcrumbSeparator />
@@ -323,7 +323,7 @@ function HeaderBar() {
                             <DropdownMenu>
                               <DropdownMenuTrigger className="flex items-center gap-1 whitespace-nowrap">
                                 <BreadcrumbEllipsis className="size-4" />
-                                <span className="sr-only">Toggle menu</span>
+                                <span className="sr-only">Раскрыть путь</span>
                               </DropdownMenuTrigger>
                               <DropdownMenuContent align="start">
                                 {hidden.map((c) => (
@@ -355,27 +355,17 @@ function HeaderBar() {
       </div>
       <div className="flex shrink-0 items-center gap-3">
         <CurrentTime />
-        <div className="hidden items-center gap-2 rounded-full border border-emerald-500/20 bg-emerald-500/8 px-3 py-1.5 text-xs font-semibold text-emerald-600 dark:text-emerald-400 xl:flex">
-          <span className="relative flex size-2">
-            <span className="absolute inline-flex size-full animate-ping rounded-full bg-emerald-400 opacity-60" />
-            <span className="relative inline-flex size-2 rounded-full bg-emerald-500" />
-          </span>
-          <Activity className="size-3.5" />
-          Контур активен
-        </div>
         <Select
           onValueChange={(value) => setSelectedInn(value)}
           value={selectedInn || ""}
         >
-          <SelectTrigger className="h-10 w-fit max-w-[320px] rounded-xl border-border/70 bg-card/75 px-3 shadow-sm focus-visible:ring-1">
+          <SelectTrigger aria-label="Организация" className="w-fit max-w-[61vw] border-transparent bg-transparent px-2 hover:bg-muted sm:max-w-[320px] dark:bg-transparent">
+            <Building2 className="size-4 text-muted-foreground" />
             {!selectedInn && <SelectValue placeholder="Выберите организацию" />}
             {selectedInn && (
               <div className="flex min-w-0 flex-row items-center gap-2">
-                <span className="flex size-6 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
-                  <Building2 className="size-3.5" />
-                </span>
-                <span className="max-w-[170px] truncate font-semibold">
-                  {organizations?.find((o) => o.inn === selectedInn)?.name}
+                <span className="max-w-[170px] truncate font-medium">
+                  {organizations?.find((o) => o.inn === selectedInn)?.name ?? selectedInn}
                 </span>
                 <span className="hidden text-xs text-muted-foreground lg:inline">
                   {selectedInn}

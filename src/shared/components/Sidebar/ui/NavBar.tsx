@@ -1,46 +1,39 @@
+import { PATHS } from '@shared/config/pathRoute';
 import {
-  SidebarMenu,
-  SidebarMenuButton,
-  SidebarMenuItem,
+  SidebarMenu, SidebarMenuButton, SidebarMenuItem,
 } from '@shared/components/ui/sidebar';
 import type { SidebarSimpleItem } from '@shared/navigation/types';
 import { Link, useLocation } from 'react-router-dom';
 
-function NavBar({
-  isOpen,
-  routes,
-}: {
+function NavBar({ isOpen, routes }: {
   isOpen: boolean;
   routes: readonly SidebarSimpleItem[];
 }) {
-  const location = useLocation();
+  const { pathname } = useLocation();
 
-  return routes.map((route) => {
-    const isActive =
-      location.pathname === route.to || location.pathname.startsWith(`${route.to}/`);
-
-    return (
-      <SidebarMenu key={route.title}>
-      <SidebarMenuItem
-        key={route.to}
-        className={isOpen ? '' : 'flex justify-center'}
-      >
-        <SidebarMenuButton
-          tooltip={route.title}
-          asChild
-          size={'md'}
-          isActive={isActive}
-          className="relative h-11 rounded-xl px-3 text-sidebar-foreground/65 hover:text-white data-[active=true]:bg-sidebar-accent data-[active=true]:text-white data-[active=true]:shadow-[inset_3px_0_0_var(--sidebar-primary)]"
-        >
-          <Link to={route.to}>
-            {route.icon && <route.icon className="w-5.5! h-5.5!" />}
-            {isOpen && <span>{route.title}</span>}
-          </Link>
-        </SidebarMenuButton>
-      </SidebarMenuItem>
+  return (
+    <SidebarMenu>
+      {routes.map(({ to, title, icon: Icon }) => {
+        const isActive = pathname === to ||
+          (pathname.startsWith(`${to}/`) && pathname !== PATHS.packs.stats);
+        return (
+          <SidebarMenuItem key={to}>
+            <SidebarMenuButton
+              tooltip={isOpen ? undefined : { children: title, hidden: false, sideOffset: 12 }}
+              asChild
+              isActive={isActive}
+              className="nav-item"
+            >
+              <Link to={to} aria-label={title} aria-current={isActive ? 'page' : undefined}>
+                {Icon && <Icon className="size-[18px]!" />}
+                {isOpen && <span>{title}</span>}
+              </Link>
+            </SidebarMenuButton>
+          </SidebarMenuItem>
+        );
+      })}
     </SidebarMenu>
-    );
-  });
+  );
 }
 
 export default NavBar;

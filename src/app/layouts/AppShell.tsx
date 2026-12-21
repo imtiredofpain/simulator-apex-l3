@@ -17,14 +17,14 @@ export function AppShell() {
 
   return (
     <>
-      <SidebarProvider className="control-surface h-screen w-screen" defaultOpen>
+      <SidebarProvider className="apex-shell h-dvh w-full overflow-hidden" defaultOpen={window.matchMedia('(min-width: 1120px)').matches}>
         <AppSidebar />
-        <SidebarInset className="bg-transparent">
-          <div className="flex flex-col w-full h-full">
+        <SidebarInset className="apex-workspace min-w-0">
+          <div className="flex min-h-0 flex-1 flex-col">
             <HeaderBar />
-            <main className="h-full overflow-auto px-3 pb-3 pt-2 lg:px-5 lg:pb-5">
+            <div className="min-h-0 flex-1 overflow-auto p-4 sm:p-6 xl:px-8 xl:py-7">
               <Outlet />
-            </main>
+            </div>
           </div>
         </SidebarInset>
       </SidebarProvider>

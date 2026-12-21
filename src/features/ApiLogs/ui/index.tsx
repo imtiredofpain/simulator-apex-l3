@@ -77,7 +77,7 @@ function ApiLogs() {
   return (
     <div className="flex-1 h-full">
       <SimplePage
-        title="ApiLogs"
+        title="Журнал API"
         contentComponent={
           <div className="h-full" ref={panelRef}>
             <VirtualTableV2<LogsDto>

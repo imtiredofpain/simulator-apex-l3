@@ -193,3 +193,218 @@
   .page-content :where(a.underline) { color: var(--primary); text-underline-offset: 3px; }
   .page-content :where(a.underline:not(:hover)) { text-decoration-color: transparent; }
 }
+
+/* A separate shortcut rail stays in place when the navigation pane closes. */
+.apex-shell {
+  background: var(--desktop);
+  --gutter: 12px;
+}
+.apex-workspace {
+  overflow: hidden;
+  background: var(--background);
+}
+.app-shell__header {
+  box-shadow: 0 1px var(--edge-dark), 0 2px var(--edge-light);
+}
+@media (min-width: 768px) {
+  .apex-shell {
+    position: relative;
+    padding-block: var(--gutter);
+    padding-right: var(--gutter);
+  }
+  .apex-workspace {
+    margin: 0;
+    border-radius: 17px;
+    box-shadow: inset 1px 2px 4px var(--edge-dark), 0 1px var(--edge-light);
+  }
+  .apex-shell::before {
+    opacity: 0;
+    pointer-events: none;
+    content: "";
+    position: absolute;
+    inset: var(--gutter) var(--gutter) var(--gutter) var(--sidebar-width-icon);
+    border-radius: 20px;
+    background: var(--sidebar);
+    box-shadow: inset 0 1px 1px var(--edge-light), 0 7px 22px var(--lift);
+  }
+  .apex-shell:has(> [data-state="expanded"])::before { opacity: 1; }
+  .apex-shell:has(> [data-state="expanded"]) .apex-workspace {
+    margin: 5px;
+  }
+  .app-sidebar > [data-sidebar="sidebar"] {
+    background: transparent;
+    padding: var(--gutter) 0 var(--gutter) var(--gutter);
+    overflow: hidden;
+  }
+}
+.apex-rail {
+  width: 60px;
+  position: relative;
+  z-index: 1;
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 7px;
+  border-radius: 19px;
+  background: linear-gradient(120deg, var(--sidebar), var(--background));
+  box-shadow: inset 1px 1px 1px var(--edge-light), inset -1px -1px 2px var(--edge-dark), 0 8px 18px var(--lift);
+}
+.rail-track, .rail-actions, .auth-brand {
+  color: var(--sidebar-foreground);
+  background-color: var(--card);
+  background-image: linear-gradient(150deg, var(--edge-light), transparent 55%);
+  box-shadow: inset 0 1px 1px var(--edge-light), 0 1px 2px var(--edge-dark), 0 4px 9px var(--lift);
+}
+.rail-track, .rail-actions {
+  width: 46px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  border-radius: 13px;
+  padding: 4px;
+}
+.rail-track { min-height: 0; padding-bottom: 8px; overflow-y: auto; scrollbar-width: none; }
+.rail-brand {
+  display: grid;
+  place-items: center;
+  height: 54px;
+  flex: none;
+  width: 32px;
+  margin-bottom: 12px;
+  border-bottom: 1px solid var(--sidebar-border);
+  box-shadow: 0 1px var(--edge-light);
+}
+.apex-rail [data-sidebar="content"] {
+  width: 100%;
+  flex: none;
+  padding-top: 10px;
+  margin-top: 10px;
+  border-top: 1px solid var(--sidebar-border);
+}
+.apex-rail [data-sidebar="group"], .apex-rail [data-sidebar="menu"] { gap: 7px; }
+.apex-rail .nav-management { margin-top: 7px; }
+.apex-rail .nav-item, .rail-actions .rail-action {
+  width: 38px !important;
+  height: 40px !important;
+  justify-content: center;
+  padding: 0 !important;
+  border-radius: 9px;
+  color: color-mix(in srgb, var(--sidebar-foreground) 78%, var(--muted-foreground));
+}
+.apex-rail .nav-item:hover, .rail-actions .rail-action:hover {
+  background: var(--sidebar-accent);
+  color: var(--sidebar-accent-foreground);
+}
+.apex-rail .nav-item:is([data-active="true"], [data-state="open"]) {
+  color: var(--sidebar-primary);
+  background: var(--nav-highlight);
+  box-shadow: inset 0 1px 1px var(--edge-light), inset 0 -1px 1px var(--edge-dark), 0 2px 4px var(--lift);
+}
+.rail-caption {
+  position: absolute;
+  top: 50%;
+  translate: 0 -50%;
+  pointer-events: none;
+  white-space: nowrap;
+  writing-mode: vertical-rl;
+  rotate: 180deg;
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: .13em;
+  color: var(--muted-foreground);
+}
+.rail-actions { margin-top: auto; flex: none; gap: 2px; }
+@media (max-height: 580px) { .rail-caption { display: none; } }
+.apex-nav {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 0 15px 16px;
+  background: var(--sidebar);
+  overflow: hidden;
+}
+.app-sidebar .apex-nav {
+  margin-left: var(--gutter);
+  flex: 0 0 calc(var(--sidebar-width) - var(--sidebar-width-icon));
+  border-radius: 19px 0 0 19px;
+  box-shadow: inset 1px 1px 1px var(--edge-light);
+}
+/* Keep the outgoing panel's layout intact until the width transition clips it. */
+.app-sidebar .apex-nav[inert] .nav-item {
+  width: 100% !important;
+  height: 40px !important;
+  padding-inline: 11px !important;
+}
+.app-sidebar .apex-nav[inert] [data-sidebar="menu-sub"] { display: flex; }
+.nav-wordmark {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  height: 63px;
+  flex: none;
+  padding-inline: 9px;
+  font-size: 23px;
+  letter-spacing: -.05em;
+  font-weight: 580;
+}
+.nav-wordmark > span {
+  font-size: 12px;
+  font-weight: 550;
+  padding: 2px 5px;
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  color: var(--muted-foreground);
+  letter-spacing: 0;
+}
+.nav-profile {
+  display: flex;
+  width: 100%;
+  gap: 12px;
+  align-items: center;
+  padding: 8px;
+  margin: 10px 0 20px;
+  border-radius: 12px;
+}
+.apex-nav .nav-section {
+  margin: 0 11px 8px;
+  color: var(--muted-foreground);
+  font-size: 13px;
+  font-weight: 420;
+}
+.apex-nav .nav-management {
+  margin-top: 18px;
+  padding-top: 18px;
+  border-top: 1px solid var(--edge-dark);
+  box-shadow: inset 0 1px var(--edge-light);
+}
+.apex-nav .nav-item {
+  height: 40px;
+  color: color-mix(in srgb, var(--sidebar-foreground) 70%, var(--muted-foreground));
+  gap: 12px;
+  padding-inline: 11px;
+  border-radius: 10px;
+  font-size: 14px;
+  font-weight: 470;
+}
+.apex-nav .nav-item:is([data-active="true"], [data-state="open"], :hover, :focus-visible) {
+  color: var(--sidebar-foreground);
+}
+.apex-nav .nav-item[data-active="true"] {
+  background: var(--nav-highlight);
+  box-shadow: inset 0 1px 1px var(--edge-light), inset 0 0 0 1px var(--edge-light), 0 3px 8px var(--lift);
+}
+.apex-nav .nav-item[aria-current="page"]::after {
+  content: "";
+  margin-left: auto;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--primary);
+  box-shadow: 0 0 0 4px var(--edge-light);
+}
+.apex-nav [data-sidebar="menu-sub-button"] { padding-inline: 7px 3px; font-size: 13px; }
+.apex-nav [data-sidebar="menu-sub-button"] > svg { color: inherit; }
+.apex-nav [data-sidebar="menu-sub"] { margin-left: 19px; margin-right: 0; padding-inline: 5px 0; }
