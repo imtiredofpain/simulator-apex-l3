@@ -64,8 +64,12 @@ export interface DashboardJobQueueGroupDto {
 }
 
 export interface DashboardPacksDto {
-  total: number;
-  byStatus: Record<string, number>;
+  estimatedTotal?: number | null;
+  counts?: {
+    total: number;
+    byStatus: Record<string, number>;
+    countedAtUtc: string;
+  } | null;
 }
 
 export interface DashboardJobServiceDto {
@@ -117,6 +121,5 @@ export interface DashboardBackgroundServicesDto {
 export interface DashboardDto {
   documents: DashboardDocumentsDto;
   jobs: DashboardJobsDto;
-  packs: DashboardPacksDto;
   backgroundServices: DashboardBackgroundServicesDto;
 }

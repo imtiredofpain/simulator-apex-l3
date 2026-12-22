@@ -26,7 +26,8 @@ import {
   RefreshCw,
   Workflow,
 } from "lucide-react";
-import { useQueryDashboard } from "../hooks/useQueryDashboard";
+import extractApiError from "@shared/api/extractApiError";
+import { useDashboardPacks, useQueryDashboard } from "../hooks/useQueryDashboard";
 import type {
   DashboardBufferServiceDto,
   DashboardDocumentServiceDto,
@@ -146,7 +147,7 @@ function Metric({
       <dt className="flex items-center gap-2 text-sm font-medium">
         <Icon size={17} />{label}
       </dt>
-      <dd className="mt-2 break-words text-[clamp(1.45rem,2.75vw,2.8rem)] font-normal leading-tight tracking-[-.045em]">
+      <dd className="metric-value mt-2 break-words font-normal leading-tight tracking-[-.045em]" data-long={value.length > 12}>
         {value}
       </dd>
       <dd className="mt-2 text-xs leading-relaxed text-muted-foreground">{children}</dd>
@@ -901,14 +902,27 @@ export function SystemDashboard() {
     isLoading,
     isFetching,
     isError,
+    error,
     refetch,
   } = useQueryDashboard();
+  const packs = useDashboardPacks();
+  const status = extractApiError(error).status;
+  const [refreshing, setRefreshing] = useState(false);
+  async function refresh() {
+    setRefreshing(true);
+    try {
+      packs.refreshEstimate();
+      await refetch({ cancelRefetch: false });
+    } finally {
+      setRefreshing(false);
+    }
+  }
 
   if (isLoading && !response) {
     return <DashboardSkeleton />;
   }
 
-  if (isError || !response?.data) {
+  if (!response?.data || status === 401 || status === 403) {
     return (
       <Card className="border-destructive/40">
         <CardHeader>
@@ -928,7 +942,9 @@ export function SystemDashboard() {
   }
 
   const dashboard = response.data;
-  const { documents, jobs, packs, backgroundServices } = dashboard;
+  const { documents, jobs, backgroundServices } = dashboard;
+  const { counts, estimate } = packs;
+  const packValue = counts ? formatInteger(counts.total) : estimate != null ? "≈ " + formatInteger(estimate) : "—";
   const { jobService, documentService, bufferService, recentErrors } = backgroundServices;
   const services = [jobService, documentService, bufferService];
   const healthyServices = services.filter((service) =>
@@ -948,21 +964,24 @@ export function SystemDashboard() {
           </span>
         </div>
         <div className="flex flex-wrap items-center gap-3">
-          <span className="text-xs text-muted-foreground">Обновлено {formatDateTime(response.timestamp)}</span>
-          <Button variant="outline" size="sm" onClick={() => void refetch()} disabled={isFetching}>
-            <RefreshCw className={isFetching ? "animate-spin" : ""} />Обновить
+          <span className={isError ? "text-xs text-destructive" : "text-xs text-muted-foreground"}>
+            {isError ? "Сбой обновления. Данные на " : "Сводка на "}{formatDateTime(response.timestamp)}
+          </span>
+          <Button variant="outline" size="sm" onClick={() => void refresh()} disabled={refreshing} aria-busy={isFetching}>
+            <RefreshCw className={refreshing ? "animate-spin" : ""} />Обновить
           </Button>
         </div>
       </div>
-      <dl className="reveal-group grid grid-cols-2 gap-3 lg:grid-cols-4 xl:gap-4">
+      <dl className="grid grid-cols-2 gap-3 lg:grid-cols-4 xl:gap-4">
         <Metric label="Задания" icon={ClipboardList} value={formatInteger(jobs.total)}>
           К запуску {formatInteger(jobs.eligibleNow)} · Отложено {formatInteger(jobs.scheduled)}
         </Metric>
         <Metric label="Документы" icon={FileText} value={formatInteger(documents.total)}>
           К обработке {formatInteger(documents.eligibleNow)} · Сбоев {formatInteger(documents.failed)}
         </Metric>
-        <Metric label="Пакеты" icon={Boxes} value={formatInteger(packs.total)}>
-          Статусов {formatInteger(Object.keys(packs.byStatus).length)}
+        <Metric label="Пакеты" icon={Boxes} value={packValue}>
+          {counts ? "Снимок на " + formatDateTime(counts.countedAtUtc)
+            : packs.loading ? "Получение оценки…" : estimate != null ? "Оценка PostgreSQL" : "Нет оценки"}
         </Metric>
         <Metric label="Сервисы" icon={Activity} value={`${healthyServices} / ${services.length}`}>
           Ошибок в журнале {formatInteger(recentErrors.length)}
@@ -992,8 +1011,29 @@ export function SystemDashboard() {
               ]} />
             </section>
             <section className="app-surface min-w-0 space-y-5 p-5 sm:p-6">
-              <PanelTitle icon={PackageSearch}>Пакеты по статусам</PanelTitle>
-              <DistributionList values={packs.byStatus} total={packs.total} />
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <PanelTitle icon={PackageSearch}>Пакеты по статусам</PanelTitle>
+                <Button size="sm" variant="outline" disabled={packs.counting} onClick={packs.count}>
+                  <RefreshCw className={packs.counting ? "animate-spin" : ""} />
+                  {packs.counting ? "Подсчёт…" : counts ? "Обновить снимок" : "Посчитать точно"}
+                </Button>
+              </div>
+              {packs.failed && !packs.counting && (
+                <p role="alert" className="text-sm text-destructive">Не удалось обновить данные пакетов. Повторите запрос.</p>
+              )}
+              {counts ? (
+                <>
+                  <DistributionList values={counts.byStatus} total={counts.total} />
+                  <p className="text-xs text-muted-foreground">
+                    Снимок на {formatDateTime(counts.countedAtUtc)}. Сервер хранит результат 5 минут.
+                  </p>
+                </>
+              ) : (
+                <p role="status" className="text-sm text-muted-foreground">
+                  {packs.counting ? "Идёт точный подсчёт. Можно переключаться между вкладками дашборда."
+                    : "Точная разбивка по статусам загружается по запросу. На большой базе подсчёт может занять время."}
+                </p>
+              )}
             </section>
           </div>
         </TabsContent>

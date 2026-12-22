@@ -484,18 +484,29 @@
   content: "";
   position: absolute;
   inset: auto 0 0;
-  height: 3px;
+  height: 2px;
   border-radius: 2px;
   background: var(--foreground);
-  scale: 0 1;
-  transition: scale 200ms var(--settle);
+  opacity: 0;
+  scale: .72 1;
+  transition: opacity 180ms ease, scale 240ms var(--settle);
 }
-.dashboard-tabs [data-state="active"]::after { scale: 1; }
+.dashboard-tabs [data-state="active"]::after { opacity: 1; scale: 1; }
 .dashboard-metric {
+  container-type: inline-size;
   background: linear-gradient(130deg, var(--card), color-mix(in srgb, var(--background) 78%, var(--card)));
   border-radius: 15px;
   box-shadow: inset 1px 1px 1px var(--edge-light), inset 0 -1px 1px var(--edge-dark), 0 5px 12px var(--lift);
 }
+
+/* Reserve the same row for the placeholder, the estimate and the final count. */
+.metric-value {
+  display: flex;
+  align-items: center;
+  min-height: min(3.5rem, 19cqi);
+  font-size: min(2.8rem, 15.2cqi);
+}
+.metric-value[data-long="true"] { font-size: min(2.8rem, 12cqi); }
 
 .auth-shell {
   box-shadow: inset 1px 1px var(--edge-light), 0 12px 40px var(--lift);
