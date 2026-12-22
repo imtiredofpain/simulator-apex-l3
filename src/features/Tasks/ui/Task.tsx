@@ -1,6 +1,6 @@
 import { SimplePage } from "@shared/components/SimplePage";
 import { Button } from "@shared/components/ui/button";
-import { Badge, SquarePen } from "lucide-react";
+import { SquarePen } from "lucide-react";
 import { useNavigate, useParams } from "react-router-dom";
 import { memo } from "react";
 import { PATHS } from "@shared/config/pathRoute";
@@ -19,6 +19,7 @@ import { AdminJobActions } from "../admin/ui";
 import { useAdminJob, useExecuteAdminJobAction } from "../admin/hooks";
 import extractApiError from "@shared/api/extractApiError";
 import TaskDetails from "./TaskDetails";
+import TaskStatusBadge from "./TaskStatusBadge";
 
 function TaskPage() {
   const { id } = useParams();
@@ -62,7 +63,6 @@ function TaskPage() {
     }
   };
 
-  const status = statuses?.[task?.jobStatus || 0];
   const actionKeys = Array.from(
     new Set([
       ...Object.keys(actions || {}),
@@ -76,32 +76,28 @@ function TaskPage() {
     return <NotFound title="Задание не найдено" />;
   }
 
+  const status = statuses?.[task.jobStatus];
+  const statusLabel =
+    status?.description?.trim() ||
+    jobStatusDetails.description?.trim() ||
+    `Статус ${task.jobStatus}`;
+
   return (
     <SimplePage
       titleSubject={task.jobNumber}
       title={
-        <div className="flex w-full flex-row items-start justify-between gap-3">
-          <div className="min-w-0">
-            <div className="text-xs! font-medium! uppercase tracking-wide text-muted-foreground">
-              Задание #{task.id}
-            </div>
-            <div className="mt-1 break-all">{task.jobNumber}</div>
-          </div>
-          <div className="shrink-0 text-[16px]! font-normal!">
-            <Badge
-              style={
-                status?.color
-                  ? {
-                      backgroundColor: `#${status.color.replace("#", "")}36`,
-                      color: `#${status.color.replace("#", "")}`,
-                    }
-                  : undefined
-              }
-            >
-              {status?.description || jobStatusDetails.description}
-            </Badge>
-          </div>
-        </div>
+        <span className="min-w-0">
+          <span className="block text-xs font-medium uppercase tracking-wide text-muted-foreground">
+            Задание #{task.id}
+          </span>
+          <span className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-2">
+            <span className="min-w-0 break-all">{task.jobNumber}</span>
+            <span role="status" aria-atomic="true" className="inline-flex min-w-0">
+              <span className="sr-only">Статус задания — </span>
+              <TaskStatusBadge label={statusLabel} color={status?.color} />
+            </span>
+          </span>
+        </span>
       }
       actionComponent={
         <div className="flex flex-row items-center justify-left gap-1 flex-wrap">
@@ -160,8 +156,7 @@ function TaskPage() {
           job={task}
           statusDetails={jobStatusDetails}
           actionAvailability={accessActions || {}}
-          statusLabel={status?.description}
-          statusColor={status?.color}
+          statusLabel={statusLabel}
         />
       }
     />
