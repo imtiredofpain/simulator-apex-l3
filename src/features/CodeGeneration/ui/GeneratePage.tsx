@@ -5,7 +5,7 @@ import { Label } from '@shared/components/ui/label';
 import { ScriptEditor } from './ScriptEditor';
 import { Card, CardContent, CardHeader } from '@shared/components/ui/card';
 import { Play, Copy, Download } from 'lucide-react';
-import { useState, useCallback, useEffect, useRef } from 'react';
+import { useState, useCallback, useEffect } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { useMutationGenerate } from '../hooks/useMutationGenerate';
 import { useMutationExecute } from '../hooks/useMutationExecute';
@@ -55,39 +55,27 @@ export function GeneratePage() {
 
   const { data: { data: scripts } = {} } = useQueryScripts();
 
-  // При выборе существующего скрипта — парсим metadata из его кода
+  const selectedScript = mode === 'script' && scriptId
+    ? scripts?.find((s) => String(s.id) === scriptId)
+    : undefined;
+
+  // Разбираем код после отрисовки. При смене режима отменяем отложенный разбор.
+  const sourceCode = mode === 'script' ? selectedScript?.script : customCode;
   useEffect(() => {
-    if (mode !== 'script' || !scriptId || !scripts) return;
-    const script = scripts.find((s) => String(s.id) === scriptId);
-    if (!script) return;
+    if (sourceCode === undefined || (mode === 'custom' && !sourceCode)) return;
 
-    const meta = parseScriptMetadata(script.script);
-    if (!meta) {
-      setParams((prev) => prev.filter((p) => p.kind === 'custom'));
-      return;
-    }
+    const timer = setTimeout(() => {
+      const meta = parseScriptMetadata(sourceCode);
+      if (!meta && mode === 'custom') return;
 
-    setParams((prev) =>
-      buildParamsFromMeta(meta.requiredParameters, meta.optionalParameters, prev)
-    );
-  }, [scriptId, scripts, mode]);
-
-  // При вводе кастомного скрипта — парсим metadata с дебаунсом
-  const parseTimerRef = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
-
-  const handleCustomCodeChange = useCallback((code: string) => {
-    setCustomCode(code);
-
-    clearTimeout(parseTimerRef.current);
-    parseTimerRef.current = setTimeout(() => {
-      const meta = parseScriptMetadata(code);
-      if (!meta) return;
-
-      setParams((prev) =>
-        buildParamsFromMeta(meta.requiredParameters, meta.optionalParameters, prev)
+      setParams((prev) => meta
+        ? buildParamsFromMeta(meta.requiredParameters, meta.optionalParameters, prev)
+        : prev.filter((p) => p.kind === 'custom')
       );
-    }, 500);
-  }, []);
+    }, mode === 'custom' ? 500 : 0);
+
+    return () => clearTimeout(timer);
+  }, [sourceCode, mode, scriptId]);
 
   const generateMutation = useMutationGenerate((status) => {
     if (status === 'success') toast.success('Коды сгенерированы');
@@ -210,7 +198,7 @@ export function GeneratePage() {
                   <Label>Код скрипта</Label>
                   <ScriptEditor
                     value={customCode}
-                    onChange={handleCustomCodeChange}
+                    onChange={setCustomCode}
                     height="300px"
                   />
                 </div>
