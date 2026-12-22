@@ -8,6 +8,7 @@ import { OrganizationsRoutes } from "@features/Organizations";
 import { ControlModulesRoutes } from "@features/ControlModules";
 import { ProductsRoutes } from "@features/Products";
 import { ApiLogsRoutes } from "@features/ApiLogs";
+import { AppSettingsRoutes } from "@features/AppSettings/routes";
 import { ExternalApiClientsRoutes } from "@features/ExternalApiClients/routes";
 import { AuditLogsRoutes } from "@features/AuditLogs/routes";
 import { TasksRoutes } from "@features/Tasks";
@@ -28,6 +29,7 @@ export const routesConfig = [
   ...ProductsRoutes,
   ...ApiLogsRoutes,
   ...ExternalApiClientsRoutes,
+  ...AppSettingsRoutes,
   ...AuditLogsRoutes,
   ...TasksRoutes,
   ...PackagesRoutes,

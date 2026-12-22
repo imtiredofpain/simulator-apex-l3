@@ -70,6 +70,11 @@ export const sidebarMenuConfig: {
           icon: sectionIcons[PATHS.externalApiClients.main],
           to: PATHS.externalApiClients.main,
         },
+        {
+          title: "Настройки L3",
+          icon: sectionIcons[PATHS.appSettings.main],
+          to: PATHS.appSettings.main,
+        },
       ],
     },
     {

@@ -33,6 +33,7 @@ export const PATHS = {
     edit: (id: string | number) => `/products/${id}/edit` as const,
   },
 
+  appSettings: { main: "/app-settings" },
   externalApiClients: { main: "/external-api-clients" },
   auditLogs: { main: "/audit" },
 
