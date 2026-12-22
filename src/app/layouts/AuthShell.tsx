@@ -1,15 +1,16 @@
 import { Outlet } from "react-router-dom";
 import { Settings } from "lucide-react";
 import { RegisterSettingRenderers, SettingsDialog } from "@features/Settings";
-import { useSettingsDialogQuery } from "@features/Settings/model/hooks";
-import { PackagingIllustration } from "@features/Auth/ui/PackagingIllustration";
-import { PackLevelIcon } from "@shared/components/PackLevel";
-import { levels } from "@shared/lib/packLevel";
+import { useSetting, useSettingsDialogQuery } from "@features/Settings/model/hooks";
+import type { LoginAnimation } from "@features/Auth/ui/PackagingIllustration";
+import { LoginArtwork } from "@features/Auth/ui/LoginArtwork";
 import { Button } from "@shared/components/ui/button";
 import { PowerSavingBridge } from "@shared/processes/power-saving/ui/PowerSavingBridge";
 
 export function AuthShell({ children }: { children?: React.ReactNode }) {
-  const { openDialog } = useSettingsDialogQuery();
+  const { openDialog, open } = useSettingsDialogQuery();
+  const { value: animation } = useSetting<LoginAnimation>("loginAnimation");
+  const mode = open ? "still" : animation;
 
   return (
     <>
@@ -34,24 +35,7 @@ export function AuthShell({ children }: { children?: React.ReactNode }) {
               Настройки
             </Button>
           </header>
-          <aside className="auth-art relative row-span-2 hidden flex-col items-center justify-center overflow-hidden rounded-[17px] bg-background px-6 pb-8 pt-24 lg:flex">
-            <PackagingIllustration />
-            <h2 className="text-center text-[clamp(22px,2.1vw,36px)] font-medium tracking-tight">
-              Apex L3
-            </h2>
-            <ul className="mt-7 flex flex-wrap justify-center gap-6 xl:gap-9">
-              {levels.map(({ id, name, label }) => (
-                <li
-                  key={id}
-                  title={label}
-                  className="level-option flex flex-col items-center gap-2 font-mono text-xs tracking-wide text-muted-foreground"
-                >
-                  <PackLevelIcon level={id} className="size-6" />
-                  {name}
-                </li>
-              ))}
-            </ul>
-          </aside>
+          <LoginArtwork key={mode} mode={mode} />
           <div className="row-span-2 flex items-center justify-center px-5 pb-16 sm:px-10 lg:py-28">
             <div className="w-full max-w-[360px]">{children ?? <Outlet />}</div>
           </div>

@@ -1,5 +1,6 @@
 import {
   Accessibility,
+  Clapperboard,
   // AlertTriangle,
   // BarChart,
   // Bell,
@@ -48,6 +49,23 @@ const appearance: SettingsGroup = {
           i18nKey: 'appearance.theme.items.theme',
           schema: zTheme,
         } as ThemeSetting,
+      ],
+    },
+    login: {
+      id: 'login',
+      i18nKey: 'appearance.login.title',
+      icon: Clapperboard,
+      items: [
+        {
+          id: 'loginAnimation',
+          type: 'custom',
+          scope: 'local',
+          defaultValue: 'assembly',
+          schema: z.enum(['assembly', 'classic', 'still']),
+          i18nKey: 'appearance.login.animation',
+          renderer: 'login-animation',
+          description: 'Анимация упаковки на экране входа. Сборка, классическая паллета или статичная иллюстрация.',
+        },
       ],
     },
     // cursor: {
