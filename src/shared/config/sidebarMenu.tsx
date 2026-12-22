@@ -9,7 +9,7 @@ import {
   ControlsIcon,
   ReportsIcon,
 } from "@shared/components/Sidebar/ui/MenuIcons";
-import { BookOpen } from "lucide-react";
+import { BookOpen, ShieldCheck } from "lucide-react";
 import { sectionIcons } from "./sectionIcons";
 import type {
   SidebarGroupComponentItem,
@@ -61,6 +61,17 @@ export const sidebarMenuConfig: {
     ],
   },
   groups: [
+    {
+      title: "Администрирование",
+      icon: ShieldCheck,
+      children: [
+        {
+          title: "API-клиенты",
+          icon: sectionIcons[PATHS.externalApiClients.main],
+          to: PATHS.externalApiClients.main,
+        },
+      ],
+    },
     {
       title: "Конфигурация",
       icon: ControlsIcon,

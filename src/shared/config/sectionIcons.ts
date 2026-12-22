@@ -1,6 +1,6 @@
 import {
   Building2, ChartColumn, ClipboardList, CodeXml, Cpu, Factory, Files,
-  History, Layers3, LayoutDashboard, Logs, Package, ScanLine, ShoppingBasket, Users,
+  History, KeyRound, Layers3, LayoutDashboard, Logs, Package, ScanLine, ShoppingBasket, Users,
   type LucideIcon,
 } from 'lucide-react';
 import { PATHS } from './pathRoute';
@@ -15,6 +15,7 @@ export const sectionIcons: Record<string, LucideIcon> = {
   [PATHS.materials.main]: Layers3,
   [PATHS.products.main]: ShoppingBasket,
   [PATHS.apiLogs.main]: Logs,
+  [PATHS.externalApiClients.main]: KeyRound,
   [PATHS.auditLogs.main]: History,
   [PATHS.organizations.main]: Building2,
   [PATHS.controlModules.main]: Cpu,
