@@ -96,6 +96,7 @@ function LinePage() {
 
   return (
     <SimplePage
+      titleSubject={line.name}
       title={line.name}
       actionComponent={
         <div className="flex flex-row items-center justify-left gap-3">

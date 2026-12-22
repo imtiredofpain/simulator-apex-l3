@@ -96,6 +96,7 @@ function ControlModulePage() {
   if (isLoading || !module || !id) return null;
   return (
     <SimplePage
+      titleSubject={module.name}
       title={module.name}
       actionComponent={
         <div className="flex flex-row items-center justify-left gap-3">

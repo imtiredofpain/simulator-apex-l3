@@ -13,7 +13,7 @@ export const SignInRoutes = [
     permissions: [], // пусто => доступ всем
     groups: [], // пусто => доступ всем
     handle: {
-      crumb: () => 'Задачи',
+      crumb: () => 'Вход в систему',
     },
   },
 ] as const satisfies readonly RouteConfig[];

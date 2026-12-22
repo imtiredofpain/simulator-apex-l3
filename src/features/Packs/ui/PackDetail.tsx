@@ -225,19 +225,19 @@ function PackInformationPage({ context }: { context: PackContext }) {
                       levelLabel={levelLabel}
                     />
                   </TabsContent>
-                  <TabsContent value="children" className="mt-2">
+                  <TabsContent value="children" tabTitle="Вложения" className="mt-2">
                     <PackChildren
                       context={context}
                       total={pack.childrenCount}
                     />
                   </TabsContent>
-                  <TabsContent value="documents" className="mt-2">
+                  <TabsContent value="documents" tabTitle="Документы" className="mt-2">
                     <PackDocuments context={context} />
                   </TabsContent>
-                  <TabsContent value="history" className="mt-2">
+                  <TabsContent value="history" tabTitle="История изменений" className="mt-2">
                     <PackHistory context={context} />
                   </TabsContent>
-                  <TabsContent value="raw" className="mt-2">
+                  <TabsContent value="raw" tabTitle="Исходные данные" className="mt-2">
                     <pre className="max-h-[65vh] overflow-auto rounded-2xl border border-border/70 bg-muted/15 p-5 text-xs leading-relaxed">
                       {JSON.stringify(pack, null, 2)}
                     </pre>

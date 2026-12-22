@@ -1,4 +1,9 @@
 import { Settings } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
+import { settingsTree } from '@features/Settings/config';
+import { splitPath } from '@features/Settings/lib/tree';
+import type { SettingsGroup } from '@features/Settings/model/types';
+import { TitlePart } from '@shared/navigation/DocumentTitle';
 import * as React from 'react';
 import { useCallback, memo } from 'react';
 import {
@@ -25,6 +30,10 @@ const SettingsDialog: React.FC = () => {
   const location = useLocation();
 
   const { open, path } = useSettingsDialogQuery();
+  const { t } = useTranslation();
+  const [top] = splitPath(path);
+  const group = (settingsTree.groups as Record<string, SettingsGroup>)[top];
+  const caption = group?.i18nKey ? t('settings.' + group.i18nKey) + ' · Настройки' : 'Настройки';
 
   const clearParam = useCallback(() => {
     // Клонируем текущие параметры и удаляем settings
@@ -49,6 +58,7 @@ const SettingsDialog: React.FC = () => {
         if (!o) clearParam();
       }}
     >
+      {open && <TitlePart part="dialog" value={caption} />}
       <DialogTrigger asChild>
         <button className="hidden" aria-hidden />
       </DialogTrigger>

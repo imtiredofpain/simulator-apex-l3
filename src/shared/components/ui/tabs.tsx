@@ -1,4 +1,5 @@
 import * as React from "react"
+import { TitlePart } from "@shared/navigation/DocumentTitle"
 import * as TabsPrimitive from "@radix-ui/react-tabs"
 
 import { cn } from "@shared/lib/utils"
@@ -50,14 +51,19 @@ function TabsTrigger({
 
 function TabsContent({
   className,
+  tabTitle,
+  children,
   ...props
-}: React.ComponentProps<typeof TabsPrimitive.Content>) {
+}: React.ComponentProps<typeof TabsPrimitive.Content> & { tabTitle?: string }) {
   return (
     <TabsPrimitive.Content
       data-slot="tabs-content"
       className={cn("flex-1 outline-none", className)}
       {...props}
-    />
+    >
+      {tabTitle && <TitlePart part="section" value={tabTitle} />}
+      {children}
+    </TabsPrimitive.Content>
   )
 }
 

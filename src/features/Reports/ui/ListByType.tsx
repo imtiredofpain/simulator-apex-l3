@@ -1,3 +1,4 @@
+import { TitlePart } from "@shared/navigation/DocumentTitle";
 import { columnsReportsByType } from "../models/ColumnsReportsByType";
 import { EntityList } from "@shared/components/EntityList";
 import { useQueryReports } from "../hooks/useQueryReports";
@@ -61,6 +62,7 @@ export function ListReportsByType() {
       title={
         <div className="flex flex-row gap-3 items-center">
           {!!Icon && <Icon size={24} className="text-muted-foreground" />}{" "}
+          <TitlePart part="subject" value={hasTypeInTypes ? typeName : undefined} />
           {typeName}
         </div>
       }

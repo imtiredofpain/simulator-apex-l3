@@ -347,7 +347,8 @@ function TaskEdit() {
 
   return (
     <SimplePage
-      title={task?.job.jobNumber.toString() ? `Редактирование задания: ${task?.job.jobNumber.toString()}` : "Редактирование задания"}
+      titleSubject={task?.job.jobNumber}
+      title={task?.job.jobNumber ? `Редактирование задания: ${task.job.jobNumber}` : "Редактирование задания"}
       actionComponent={
         <div className="flex flex-row items-center justify-left gap-3">
           <Button onClick={handleSave} variant="submit" className='dark:text-white'>

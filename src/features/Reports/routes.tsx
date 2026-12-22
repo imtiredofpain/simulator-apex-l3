@@ -27,6 +27,7 @@ export const ReportsRoutes = [
         permissions: [], // пусто => доступ всем
         groups: [], // пусто => доступ всем
         handle: {
+          title: "Отчёты",
           crumb: () => "Отчёты по типу",
         },
         children: [

@@ -165,6 +165,7 @@ export function ScriptEdit() {
 
   return (
     <SimplePage
+      titleSubject={script?.name}
       title="Редактирование скрипта"
       actionComponent={
         <div className="flex flex-row items-center gap-3">

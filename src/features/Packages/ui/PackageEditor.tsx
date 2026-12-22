@@ -164,6 +164,7 @@ function PackageForm({ item, rights }: { item?: PackageDtoAdvanced; rights: Pack
 
   return (
     <SimplePage
+      titleSubject={item?.name}
       title={item ? "Редактирование упаковки" : "Создание упаковки"}
       headerAction={
         <div className="flex items-center gap-2">

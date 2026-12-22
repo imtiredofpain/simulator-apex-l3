@@ -71,6 +71,7 @@ function EditProduct() {
 
   return (
     <SimplePage
+      titleSubject={product?.name}
       title={'*' + product?.name}
       isLoading={isLoadingProduct || isLoadingLife || isLoadingUsageTypes}
       actionComponent={

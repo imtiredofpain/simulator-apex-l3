@@ -1101,7 +1101,7 @@ function TaskDetails({
           jobTypes={jobTypes}
         />
       </TabsContent>
-      <TabsContent value="settings" className="mt-2">
+      <TabsContent value="settings" tabTitle="Настройки" className="mt-2">
         <SettingsTab
           job={job}
           productionDateTypes={productionDateTypes}
@@ -1110,18 +1110,18 @@ function TaskDetails({
           packageLevelRules={packageLevelRules}
         />
       </TabsContent>
-      <TabsContent value="packaging" className="mt-2">
+      <TabsContent value="packaging" tabTitle="Упаковка и счётчики" className="mt-2">
         <PackagingTab
           job={job}
           packageLevels={packageLevels}
           emissionMethods={emissionMethods}
         />
       </TabsContent>
-      <TabsContent value="documents" className="mt-2">
+      <TabsContent value="documents" tabTitle="Документы" className="mt-2">
         <DocumentsTab documents={job.documents} />
       </TabsContent>
       {canViewCodes && (
-        <TabsContent value="codes" className="mt-2 min-w-0">
+        <TabsContent value="codes" tabTitle="Коды" className="mt-2 min-w-0">
           <CodesTab
             jobId={job.id}
             canViewPackages={permissions?.has("Packages.View") ?? false}
@@ -1129,10 +1129,10 @@ function TaskDetails({
           />
         </TabsContent>
       )}
-      <TabsContent value="pack-graph" className="mt-2">
+      <TabsContent value="pack-graph" tabTitle="Связи пакетов" className="mt-2">
         <JobPackGraph jobId={job.id} />
       </TabsContent>
-      <TabsContent value="raw" className="mt-2">
+      <TabsContent value="raw" tabTitle="Исходные данные" className="mt-2">
         <div className="overflow-hidden rounded-2xl border border-border/70 bg-muted/15">
           <div className="border-b border-border/70 px-4 py-3">
             <div className="font-medium">Полный ответ API</div>

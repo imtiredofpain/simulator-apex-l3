@@ -78,6 +78,7 @@ function TaskPage() {
 
   return (
     <SimplePage
+      titleSubject={task.jobNumber}
       title={
         <div className="flex w-full flex-row items-start justify-between gap-3">
           <div className="min-w-0">

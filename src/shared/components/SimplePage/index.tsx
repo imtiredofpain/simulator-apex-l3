@@ -1,3 +1,4 @@
+import { TitlePart } from '@shared/navigation/DocumentTitle';
 import { PageHeading } from '../PageHeading';
 import { memo } from 'react';
 import { Card, CardContent, CardHeader } from '../ui/card';
@@ -5,6 +6,7 @@ import { Skeleton } from '../ui/skeleton';
 
 interface SimplePageProps {
   title: string | React.ReactNode;
+  titleSubject?: string;
   isLoading?: boolean;
   headerAction?: React.ReactNode;
   actionComponent?: React.ReactNode;
@@ -14,6 +16,7 @@ interface SimplePageProps {
 const SimplePage = memo(
   ({
     title,
+    titleSubject,
     contentComponent,
     headerAction,
     actionComponent,
@@ -21,6 +24,7 @@ const SimplePage = memo(
   }: SimplePageProps) => {
     return (
       <Card className="page-frame flex h-full min-w-0 flex-1 flex-col gap-0 border-0 bg-transparent shadow-none">
+        {titleSubject && <TitlePart part="subject" value={titleSubject} />}
         <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-3 space-y-0 p-0 pb-5">
           {isLoading ? (
             <Skeleton className="w-3/7 h-8" />

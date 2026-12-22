@@ -41,6 +41,7 @@ function ReportPage() {
 
   return (
     <SimplePage
+      titleSubject={report?.documentNumber}
       title={
         <div className="w-full justify-between flex flex-row gap-2 items-start">
           <div className="flex flex-row gap-3 items-center">

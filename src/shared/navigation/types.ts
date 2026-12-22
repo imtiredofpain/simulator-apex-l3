@@ -91,6 +91,8 @@ export type RouteConfig<TMeta = unknown> = AccessRule & {
   children?: RouteConfig<RouteMeta<TMeta>>[];
 
   handle?: {
+    /** Short browser title when the breadcrumb alone is ambiguous. */
+    title?: string;
     crumb?: () => string | React.ReactNode;
     icon?: RouteMeta['icon'];
   };

@@ -39,6 +39,7 @@ function ControlModuleEdit() {
 
   return (
     <SimplePage
+      titleSubject={module?.name}
       title={'*' + module?.name}
       actionComponent={
         <div className="flex flex-row items-center justify-left gap-3">

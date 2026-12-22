@@ -48,6 +48,7 @@ export const LinesRoutes = [
             permissions: [], // пусто => доступ всем
             groups: [], // пусто => доступ всем
             handle: {
+              title: 'Редактирование линии',
               crumb: () => 'Изменение линии',
             },
           },
@@ -57,6 +58,7 @@ export const LinesRoutes = [
         path: 'create',
         name: 'lines',
         element: LineCreate,
+        handle: { title: 'Создание линии' },
         layout: 'app',
         permissions: [], // пусто => доступ всем
         groups: [], // пусто => доступ всем

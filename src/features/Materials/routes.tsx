@@ -62,6 +62,7 @@ export const MaterialsRoutes = [
               innRequired: true,
             },
             handle: {
+              title: 'Редактирование материала',
               crumb: () => 'Редактирование',
             },
           },
@@ -78,6 +79,7 @@ export const MaterialsRoutes = [
           innRequired: true,
         },
         handle: {
+          title: 'Создание материала',
           crumb: () => 'Создание',
         },
       },

@@ -16,6 +16,7 @@ export const DashboardRoutes = [
     permissions: [],
     groups: [],
     handle: {
+      title: 'Обзор системы',
       crumb: () => 'Обзор',
     },
   },

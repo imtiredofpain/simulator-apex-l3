@@ -8,6 +8,7 @@ export const HomeRoutes = [
   {
     path: PATHS.home,
     name: 'home',
+    handle: { title: 'Обзор системы' },
     element: HomeRedirect,
     layout: 'app',
     permissions: [],

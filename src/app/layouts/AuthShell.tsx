@@ -1,3 +1,4 @@
+import { TitlePart } from "@shared/navigation/DocumentTitle";
 import { Outlet } from "react-router-dom";
 import { Settings } from "lucide-react";
 import { RegisterSettingRenderers, SettingsDialog } from "@features/Settings";
@@ -14,6 +15,7 @@ export function AuthShell({ children }: { children?: React.ReactNode }) {
 
   return (
     <>
+      {children && <TitlePart part="access" value="Вход в админ-панель" />}
       <main className="h-dvh overflow-auto bg-[var(--desktop)] p-3 sm:p-5">
         <div className="auth-shell relative mx-auto grid min-h-[calc(100dvh-24px)] grid-rows-[auto_1fr] rounded-[22px] bg-sidebar p-1.5 sm:min-h-[calc(100dvh-40px)] lg:grid-cols-2">
           <header className="z-10 col-span-full flex items-center justify-between px-4 py-4 sm:px-8 sm:py-6 lg:absolute lg:inset-x-0 lg:top-1">

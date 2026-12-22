@@ -1,4 +1,5 @@
 import { Suspense } from 'react';
+import { DocumentTitle } from '@shared/navigation/DocumentTitle';
 import type { RouteObject, UIMatch } from 'react-router-dom';
 import { Guard } from './Guard';
 import { AppShell } from '../layouts/AppShell';
@@ -352,7 +353,7 @@ export function buildRoutes(configs: RouteConfig[]): RouteObject[] {
   for (const [layout, children] of byLayout.entries()) {
     result.push({
       path: '/',
-      element: layoutElement(layout),
+      element: <DocumentTitle>{layoutElement(layout)}</DocumentTitle>,
       children,
     });
   }

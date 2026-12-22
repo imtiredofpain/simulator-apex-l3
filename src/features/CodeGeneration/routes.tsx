@@ -70,6 +70,7 @@ export const CodeGenerationRoutes = [
         permissions: [],
         groups: [],
         handle: {
+          title: "Запуск генерации кодов",
           crumb: () => "Генерация",
         },
       },

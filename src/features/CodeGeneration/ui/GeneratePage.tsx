@@ -153,6 +153,7 @@ export function GeneratePage() {
 
   return (
     <SimplePage
+      titleSubject={selectedScript?.name}
       title="Генерация кодов"
       contentComponent={
         <div className="flex flex-col gap-4">

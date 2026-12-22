@@ -22,6 +22,7 @@ function Product() {
 
   return (
     <SimplePage
+      titleSubject={product.name}
       title={product?.name || ''}
       isLoading={isLoading}
       actionComponent={

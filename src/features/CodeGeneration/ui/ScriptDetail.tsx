@@ -17,6 +17,7 @@ export function ScriptDetail() {
 
   return (
     <SimplePage
+      titleSubject={script.name}
       title={script.name}
       actionComponent={
         <div className="flex flex-row items-center gap-3">

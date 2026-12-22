@@ -162,6 +162,7 @@ function PackageDetails({ rights, inn }: { rights: PackageRights; inn: string })
   const tab = params.get("tab");
   return (
     <SimplePage
+      titleSubject={item?.name}
       title={
         item ? (
           <>
@@ -223,11 +224,11 @@ function PackageDetails({ rights, inn }: { rights: PackageRights; inn: string })
                 <PackageInfo item={item} rights={rights} />
               </TabsContent>
               {rights.codes && (
-                <TabsContent className="mt-2 min-w-0" value="codes">
+                <TabsContent className="mt-2 min-w-0" value="codes" tabTitle="Коды маркировки">
                   <MarkingCodes key={item.id} inn={inn} packageId={item.id} />
                 </TabsContent>
               )}
-              <TabsContent className="mt-2 min-w-0" value="raw">
+              <TabsContent className="mt-2 min-w-0" value="raw" tabTitle="JSON">
                 <pre className="app-surface max-w-full overflow-auto p-5 text-xs leading-5">
                   {JSON.stringify(item, null, 2)}
                 </pre>

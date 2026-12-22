@@ -30,6 +30,7 @@ export const ProductsRoutes = [
       innRequired: true,
     },
     handle: {
+      title: 'Каталог продукции',
       crumb: () => 'Продукты',
     },
     children: [
@@ -58,6 +59,7 @@ export const ProductsRoutes = [
               innRequired: true,
             },
             handle: {
+              title: 'Редактирование продукта',
               crumb: () => 'Редактирование',
             },
           },
@@ -74,6 +76,7 @@ export const ProductsRoutes = [
           innRequired: true,
         },
         handle: {
+          title: 'Создание продукта',
           crumb: () => 'Создание',
         },
       },

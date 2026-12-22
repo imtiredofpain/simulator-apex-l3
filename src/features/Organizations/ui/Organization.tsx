@@ -2,6 +2,7 @@ import {
   useSelectedInn,
   useSetSelectedInn,
 } from '../store/useOrganizationsStore';
+import { TitlePart } from '@shared/navigation/DocumentTitle';
 import { useQueryOrganizations } from '../hooks/useQueryOrganizations';
 
 function Organization() {
@@ -14,6 +15,7 @@ function Organization() {
 
   return (
     <div>
+      <TitlePart part="subject" value={organizations?.find(org => org.inn === selectedInn)?.name} />
       <select
         value={selectedInn || ''}
         onChange={(e) => setSelectedInn(e.target.value || null)}

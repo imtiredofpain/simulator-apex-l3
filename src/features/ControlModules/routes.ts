@@ -51,6 +51,7 @@ export const ControlModulesRoutes = [
             permissions: [], // пусто => доступ всем
             groups: [], // пусто => доступ всем
             handle: {
+              title: 'Редактирование модуля управления',
               crumb: () => 'Модуль управления',
             },
           },
@@ -64,6 +65,7 @@ export const ControlModulesRoutes = [
         permissions: [], // пусто => доступ всем
         groups: [], // пусто => доступ всем
         handle: {
+          title: 'Создание модуля управления',
           crumb: () => 'Модуль управления',
         },
       },

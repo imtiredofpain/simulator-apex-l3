@@ -59,7 +59,7 @@ function ReportContent(props: ReportContentProps) {
         <ReportInfo report={report} systemTypes={systemTypes} />
       </TabsContent>
       {isRoot && (
-        <TabsContent value="raw">
+        <TabsContent value="raw" tabTitle="Исходные данные">
           <div className="flex flex-col gap-3 mt-3">
             <AccordionContentItem
               name="Исходные данные для отчета"
@@ -73,7 +73,7 @@ function ReportContent(props: ReportContentProps) {
           </div>
         </TabsContent>
       )}
-      <TabsContent value="history">
+      <TabsContent value="history" tabTitle="История">
         <ReportHistory actions={actions} history={report.history || []} />
       </TabsContent>
     </Tabs>

@@ -39,6 +39,7 @@ export const PacksRoutes = [
           innRequired: true,
         },
         handle: {
+          title: "Статистика пакетов",
           crumb: () => "Статистика",
         },
       },
@@ -67,6 +68,7 @@ export const PacksRoutes = [
               innRequired: true,
             },
             handle: {
+              title: "Редактирование пакета",
               crumb: () => "Редактирование",
             },
           },
@@ -83,6 +85,7 @@ export const PacksRoutes = [
           innRequired: true,
         },
         handle: {
+          title: "Создание пакета",
           crumb: () => "Создание",
         },
       },

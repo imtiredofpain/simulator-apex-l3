@@ -47,6 +47,7 @@ export const TasksRoutes = [
               innRequired: true,
             },
             handle: {
+              title: 'Редактирование задания',
               crumb: () => 'Редактирование',
             },
           },
@@ -63,6 +64,7 @@ export const TasksRoutes = [
           innRequired: true,
         },
         handle: {
+          title: 'Создание задания',
           crumb: () => 'Создание',
         },
       },

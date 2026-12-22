@@ -30,6 +30,7 @@ export const OrganizationsRoutes = [
         permissions: [], // пусто => доступ всем
         groups: [], // пусто => доступ всем
         handle: {
+          title: 'Выбор организации',
           crumb: () => 'Организация',
         },
       },

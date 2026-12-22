@@ -1037,16 +1037,16 @@ export function SystemDashboard() {
             </section>
           </div>
         </TabsContent>
-        <TabsContent value="queues" className="space-y-4">
+        <TabsContent value="queues" tabTitle="Очереди" className="space-y-4">
           <JobQueueCard jobs={jobs} />
           <DocumentQueueCard documents={documents} />
         </TabsContent>
-        <TabsContent value="services" className="grid items-start gap-4 xl:grid-cols-3">
+        <TabsContent value="services" tabTitle="Сервисы" className="grid items-start gap-4 xl:grid-cols-3">
           <JobServiceCard service={jobService} />
           <DocumentServiceCard service={documentService} />
           <BufferServiceCard service={bufferService} />
         </TabsContent>
-        <TabsContent value="errors" className="app-surface p-5">
+        <TabsContent value="errors" tabTitle="Ошибки" className="app-surface p-5">
           <PanelTitle icon={CircleAlert}>Последние ошибки</PanelTitle>
           {recentErrors.length === 0 ? (
             <p className="mt-4 flex items-center gap-2 text-sm text-muted-foreground">
