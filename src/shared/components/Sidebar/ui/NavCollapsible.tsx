@@ -1,6 +1,5 @@
-import {
-  Collapsible, CollapsibleContent, CollapsibleTrigger,
-} from '@shared/components/ui/collapsible';
+import { NavDisclosure } from './NavDisclosure';
+import { NavigationLink } from './NavigationLink';
 import {
   DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger,
 } from '@shared/components/ui/dropdown-menu';
@@ -9,11 +8,11 @@ import {
   SidebarMenuSubButton, SidebarMenuItem,
 } from '@shared/components/ui/sidebar';
 import type { SidebarGroupItem } from '@shared/navigation/types';
-import { ChevronRight } from 'lucide-react';
-import { Link, useLocation } from 'react-router-dom';
+import { useLocation } from 'react-router-dom';
 
-export function NavCollapsible({ isOpen, routes }: {
+export function NavCollapsible({ isOpen, routes, initiallyOpen = false }: {
   isOpen: boolean;
+  initiallyOpen?: boolean;
   routes: readonly SidebarGroupItem[];
 }) {
   const { pathname } = useLocation();
@@ -39,10 +38,10 @@ export function NavCollapsible({ isOpen, routes }: {
               <DropdownMenuContent side="right" align="start" sideOffset={12}>
                 {children.map(child => (
                   <DropdownMenuItem asChild key={child.to}>
-                    <Link to={child.to}>
+                    <NavigationLink to={child.to}>
                       {child.icon && <child.icon />}
                       {child.title}
-                    </Link>
+                    </NavigationLink>
                   </DropdownMenuItem>
                 ))}
               </DropdownMenuContent>
@@ -53,33 +52,23 @@ export function NavCollapsible({ isOpen, routes }: {
     }
 
     return (
-      <SidebarMenu key={title}>
-        <Collapsible asChild defaultOpen={active} className="group/collapsible">
-          <SidebarMenuItem>
-            <CollapsibleTrigger asChild>
-              <SidebarMenuButton isActive={active} className="nav-item">
-                {Icon && <Icon className="size-[18px]!" />}
-                <span>{title}</span>
-                <ChevronRight className="ml-auto transition-transform duration-200 group-data-[state=open]/collapsible:rotate-90" />
-              </SidebarMenuButton>
-            </CollapsibleTrigger>
-            <CollapsibleContent>
-              <SidebarMenuSub>
-                {children.map(child => (
-                  <SidebarMenuSubItem key={child.to}>
-                    <SidebarMenuSubButton asChild isActive={isPathActive(child.to)} className="h-9 rounded-md">
-                      <Link to={child.to}>
-                        {child.icon && <child.icon />}
-                        <span>{child.title}</span>
-                      </Link>
-                    </SidebarMenuSubButton>
-                  </SidebarMenuSubItem>
-                ))}
-              </SidebarMenuSub>
-            </CollapsibleContent>
-          </SidebarMenuItem>
-        </Collapsible>
-      </SidebarMenu>
+      <NavDisclosure key={title} title={title} icon={Icon} active={active} initiallyOpen={initiallyOpen}>
+        <SidebarMenuSub>
+          {children.map(child => {
+            const selected = isPathActive(child.to);
+            return (
+              <SidebarMenuSubItem key={child.to}>
+                <SidebarMenuSubButton asChild isActive={selected} className="h-9 rounded-md">
+                  <NavigationLink to={child.to} aria-current={selected ? 'page' : undefined}>
+                    {child.icon && <child.icon />}
+                    <span>{child.title}</span>
+                  </NavigationLink>
+                </SidebarMenuSubButton>
+              </SidebarMenuSubItem>
+            );
+          })}
+        </SidebarMenuSub>
+      </NavDisclosure>
     );
   });
 }

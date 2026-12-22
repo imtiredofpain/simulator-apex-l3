@@ -8,36 +8,36 @@ function play(target: Element) {
   if (
     document.documentElement.classList.contains("power-saving") ||
     window.matchMedia("(prefers-reduced-motion: reduce)").matches
-  )
-    return;
+  ) return;
 
-  // Native SVG timelines finish even when the pointer leaves the item.
-  target
-    .querySelectorAll<SVGAnimationElement>("animate, animateTransform")
-    .forEach((part) => part.beginElement?.());
+  target.querySelectorAll<SVGAnimationElement>("animate, animateTransform")
+    .forEach(part => part.beginElement?.());
 }
 
-export const menuReactions = {
-  onPointerOver(event: PointerEvent) {
-    const target = targetOf(event);
-    if (
-      !target ||
-      event.pointerType === "touch" ||
-      (event.relatedTarget instanceof Node && target.contains(event.relatedTarget))
-    )
-      return;
+export function createMenuReactions() {
+  let timer: number | undefined;
+  const cancel = () => window.clearTimeout(timer);
+  return {
+    cancel,
+    handlers: {
+      onPointerOver(event: PointerEvent) {
+        const target = targetOf(event);
+        if (!target || event.pointerType !== "mouse" ||
+          (event.relatedTarget instanceof Node && target.contains(event.relatedTarget))) return;
 
-    // Passing across several rows should only animate the one where the pointer stops.
-    window.setTimeout(() => {
-      if (target.isConnected && target.matches(":hover")) play(target);
-    }, 75);
-  },
-  onPointerDown(event: PointerEvent) {
-    const target = targetOf(event);
-    if (target && event.button === 0) play(target);
-  },
-  onFocus(event: FocusEvent) {
-    const target = targetOf(event);
-    if (target?.matches(":focus-visible")) play(target);
-  },
-};
+        cancel();
+        timer = window.setTimeout(() => {
+          if (target.isConnected && target.matches(":hover") && !target.matches('[aria-current="page"]')) {
+            play(target);
+          }
+        }, 240);
+      },
+      onPointerLeave: cancel,
+      onPointerDown: cancel,
+      onFocus(event: FocusEvent) {
+        const target = targetOf(event);
+        if (target?.matches(":focus-visible")) play(target);
+      },
+    },
+  };
+}

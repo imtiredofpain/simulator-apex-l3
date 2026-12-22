@@ -16,7 +16,8 @@ const ReportsSideBarList = (props: ReportsSideBarListProps) => {
   const { isOpen } = props;
   const {
     data: { data: reportTypes = [] } = {},
-    isLoading,
+    isFetching,
+    isError,
     refetch,
   } = useQueryReportsTypes({
     disabled: true
@@ -41,7 +42,12 @@ const ReportsSideBarList = (props: ReportsSideBarListProps) => {
             </Link>
           </SidebarMenuSubItem>
         )}
-        {isLoading && (
+        {selectedInn && !isFetching && reportTypes.length === 0 && (
+          <SidebarMenuSubItem className="px-2 py-1 text-sm text-muted-foreground" role="status">
+            {isError ? "Не удалось загрузить отчёты" : "Нет доступных отчётов"}
+          </SidebarMenuSubItem>
+        )}
+        {selectedInn && isFetching && reportTypes.length === 0 && (
           <SidebarMenuSubItem className="gap-2 flex-col flex">
             {Array.from({ length: 5 }).map((_, i) => (
               <div className="flex flex-row gap-2 items-center" key={`sk-${i}`}>
@@ -51,7 +57,7 @@ const ReportsSideBarList = (props: ReportsSideBarListProps) => {
             ))}
           </SidebarMenuSubItem>
         )}
-        {!isLoading &&
+        {selectedInn &&
           reportTypes?.map((type) => (
             <ReportsSideBarItem key={`i-${type.type}`} type={type} />
           ))}

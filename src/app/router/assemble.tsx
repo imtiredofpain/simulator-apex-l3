@@ -30,11 +30,9 @@ function layoutElement(kind: LayoutKind | undefined) {
   }
 }
 
-function asElement(Cmp?: React.LazyExoticComponent<React.ComponentType>) {
+function asElement(Cmp: RouteConfig['element'], layout: LayoutKind, name: string) {
   return Cmp ? (
-    <Suspense fallback={null}>
-      <Cmp />
-    </Suspense>
+    layout === 'app' ? <Cmp key={name} /> : <Suspense fallback={null}><Cmp key={name} /></Suspense>
   ) : undefined;
 }
 
@@ -57,8 +55,7 @@ function flattenConfigs(
     const layout = (cfg.layout ?? inheritedLayout ?? 'app') as LayoutKind;
     const fullPath = joinPath(base, cfg.path);
 
-    //@ts-ignore
-    const element = asElement(cfg.element);
+    const element = asElement(cfg.element, layout, cfg.name);
     const guarded = element ? (
       <Guard
         needPermissions={cfg.permissions}

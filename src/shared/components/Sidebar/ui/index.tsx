@@ -1,11 +1,14 @@
 import { AnimatePresence, motion, useIsPresent, useReducedMotion } from "framer-motion";
 import { selectEnabled, usePowerSavingStore } from "@shared/processes/power-saving/model/store";
-import { menuReactions } from "./menuReactions";
+import { useEffect, useMemo } from "react";
+import { createMenuReactions } from "./menuReactions";
+import { NavSelection } from "./NavSelection";
 import { WorkspaceTools } from "./WorkspaceTools";
 import platform from "platform";
 import { Sidebar, SidebarContent, SidebarGroup, useSidebar } from "@shared/components/ui/sidebar";
 import { useIsFullscreen } from "@shared/hooks/useIsFullscreen";
 import { sidebarMenuConfig } from "@shared/config/sidebarMenu";
+import { useLocation } from "react-router-dom";
 import { PATHS } from "@shared/config/pathRoute";
 import { usePermissions } from "@shared/api/hooks/usePermissions";
 import { SidebarActions, UserProfile } from "./Footer";
@@ -14,16 +17,19 @@ import NavBar from "./NavBar";
 import { NavCollapsibleAsync } from "./NavCollapsibleAsync";
 
 function Sections({ expanded }: { expanded: boolean }) {
-  const { simple, groups, async: reports } = sidebarMenuConfig;
+  const { simple, logs, groups, async: reports } = sidebarMenuConfig;
   const access = usePermissions();
-  const visible = access.isSuccess && access.data.has("Audit.View")
-    ? simple
-    : simple.filter(({ to }) => to !== PATHS.auditLogs.main);
+  const { pathname } = useLocation();
+  const visibleLogs = access.data?.has("Audit.View")
+    ? logs
+    : { ...logs, children: logs.children.filter(({ to }) => to !== PATHS.auditLogs.main) };
   return (
-    <SidebarContent className="gap-0">
+    <SidebarContent className="relative isolate gap-0">
+      {expanded && <NavSelection />}
       <SidebarGroup className="gap-1 p-0">
         {expanded && <p className="nav-section">Рабочая область</p>}
-        <NavBar isOpen={expanded} routes={visible} />
+        <NavBar isOpen={expanded} routes={simple} />
+        <NavCollapsible isOpen={expanded} routes={[visibleLogs]} initiallyOpen={pathname === PATHS.auditLogs.main} />
       </SidebarGroup>
       <SidebarGroup className="nav-management gap-1 p-0">
         {expanded && <p className="nav-section">Управление</p>}
@@ -42,13 +48,13 @@ function ExpandedMenu({ instant }: { instant: boolean }) {
       className="apex-nav"
       aria-label="Основная навигация"
       inert={!present}
-      initial={{ opacity: 0, x: -12 }}
+      initial={{ opacity: 0, x: -5 }}
       animate={{
         opacity: 1,
         x: 0,
-        transition: { duration: instant ? 0 : 0.22, ease: [0.2, 0.7, 0.25, 1] },
+        transition: { duration: instant ? 0 : 0.26, ease: [0.32, 0, 0.22, 1] },
       }}
-      exit={{ opacity: 0, x: -12, transition: { duration: instant ? 0 : 0.14, ease: "easeOut" } }}
+      exit={{ opacity: 0, x: -5, transition: { duration: instant ? 0 : 0.18, ease: "easeInOut" } }}
       onClick={(event) => {
         if (isMobile && (event.target as Element).closest("a[href]")) setOpenMobile(false);
       }}
@@ -73,7 +79,7 @@ function CompactMenu({ instant }: { instant: boolean }) {
       initial={{ height: 0, opacity: 0 }}
       animate={{ height: "auto", opacity: 1 }}
       exit={{ height: 0, opacity: 0 }}
-      transition={{ duration: instant ? 0 : 0.24, ease: [0.2, 0.7, 0.25, 1] }}
+      transition={{ duration: instant ? 0 : 0.28, ease: [0.32, 0, 0.22, 1] }}
     >
       <Sections expanded={false} />
     </motion.div>
@@ -82,6 +88,8 @@ function CompactMenu({ instant }: { instant: boolean }) {
 
 export function AppSidebar() {
   const { open, isMobile } = useSidebar();
+  const reactions = useMemo(() => createMenuReactions(), []);
+  useEffect(() => reactions.cancel, [reactions]);
   const reduceMotion = useReducedMotion();
   const powerSaving = usePowerSavingStore(selectEnabled);
   const instant = Boolean(reduceMotion || powerSaving || isMobile);
@@ -90,7 +98,7 @@ export function AppSidebar() {
 
   return (
     <Sidebar collapsible="icon" className="app-sidebar border-0!">
-      <div {...menuReactions} className="flex h-full min-h-0" style={{ paddingTop: inset ? 28 : 0 }}>
+      <div {...reactions.handlers} className="flex h-full min-h-0" style={{ paddingTop: inset ? 28 : 0 }}>
         {!isMobile && (
           <nav className="apex-rail" aria-label={open ? "Управление окном" : "Основная навигация"}>
             <div className="rail-track">

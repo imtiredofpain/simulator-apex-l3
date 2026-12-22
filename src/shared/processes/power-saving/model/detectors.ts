@@ -100,24 +100,38 @@ export function initReducedMotionWatcher(): () => void {
   return () => mq?.removeEventListener?.('change', onChange);
 }
 
-// --- Low FPS detector (скользящее окно)
+// Измеряем по полным окнам, чтобы колебания около порога не меняли режим каждый кадр.
 export function initLowFpsWatcher(
   thresholdFps = 30,
   sampleMs = 3000
 ): () => void {
   let rafId = 0;
-  const frames: number[] = [];
-  const reset = () => { frames.length = 0; };
+  let start: number | undefined;
+  let frames = 0;
+  let slowWindows = 0;
+  let healthyWindows = 0;
+  const reset = () => {
+    start = undefined;
+    frames = 0;
+    slowWindows = 0;
+    healthyWindows = 0;
+  };
 
   const tick = (time: number) => {
-    frames.push(time);
-    // Оставляем один кадр перед границей окна. Первый кадр загрузки
-    // и время в фоновой вкладке не должны отключать анимации.
-    while (frames.length > 1 && frames[1] <= time - sampleMs) frames.shift();
-    const elapsed = time - frames[0];
+    if (start === undefined) start = time;
+    else frames++;
+    const elapsed = time - start;
     if (elapsed >= sampleMs) {
-      const fps = ((frames.length - 1) * 1000) / elapsed;
-      usePowerSavingStore.getState().updateSignals({ lowFps: fps < thresholdFps });
+      // На экранах с лимитом 30 Гц погрешность в один кадр не должна
+      // отключать анимацию. Для смены режима нужны два устойчивых замера.
+      const fps = (frames * 1000) / elapsed;
+      slowWindows = fps < thresholdFps * 0.85 ? slowWindows + 1 : 0;
+      healthyWindows = fps >= thresholdFps - 1 ? healthyWindows + 1 : 0;
+      if (slowWindows === 2 || healthyWindows === 2) {
+        usePowerSavingStore.getState().updateSignals({ lowFps: slowWindows === 2 });
+      }
+      start = time;
+      frames = 0;
     }
     rafId = requestAnimationFrame(tick);
   };

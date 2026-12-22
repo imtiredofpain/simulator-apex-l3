@@ -7,9 +7,9 @@ import {
   LogIcon,
   AuditIcon,
   ControlsIcon,
-  StackIcon,
   ReportsIcon,
 } from "@shared/components/Sidebar/ui/MenuIcons";
+import { BookOpen } from "lucide-react";
 import { sectionIcons } from "./sectionIcons";
 import type {
   SidebarGroupComponentItem,
@@ -21,6 +21,7 @@ import { ReportsSideBarList } from "@features/Reports";
 
 export const sidebarMenuConfig: {
   simple: SidebarSimpleItem[];
+  logs: SidebarGroupItem;
   groups?: SidebarGroupItem[];
   async?: SidebarGroupComponentItem[];
 } = {
@@ -50,17 +51,15 @@ export const sidebarMenuConfig: {
       icon: PackageIcon,
       to: PATHS.packages.main,
     },
-    {
-      title: "Журнал API",
-      icon: LogIcon,
-      to: PATHS.apiLogs.main,
-    },
-    {
-      title: "Журнал действий",
-      icon: AuditIcon,
-      to: PATHS.auditLogs.main,
-    },
   ],
+  logs: {
+    title: "Журналы",
+    icon: BookOpen,
+    children: [
+      { title: "Журнал API", icon: LogIcon, to: PATHS.apiLogs.main },
+      { title: "Журнал действий", icon: AuditIcon, to: PATHS.auditLogs.main },
+    ],
+  },
   groups: [
     {
       title: "Конфигурация",
@@ -80,17 +79,6 @@ export const sidebarMenuConfig: {
           title: "Линии",
           icon: sectionIcons[PATHS.lines.main],
           to: PATHS.lines.main,
-        },
-      ],
-    },
-    {
-      title: "Пакеты",
-      icon: StackIcon,
-      children: [
-        {
-          title: "Статистика",
-          icon: sectionIcons[PATHS.packs.stats],
-          to: PATHS.packs.stats,
         },
       ],
     },

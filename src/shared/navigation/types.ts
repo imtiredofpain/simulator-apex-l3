@@ -86,7 +86,7 @@ export type RouteConfig<TMeta = unknown> = AccessRule & {
   name: string;
   path: string;
   layout?: LayoutKind;
-  element?: React.LazyExoticComponent<React.ComponentType> | ReactNode;
+  element?: ComponentType;
   index?: boolean;
   children?: RouteConfig<RouteMeta<TMeta>>[];
 

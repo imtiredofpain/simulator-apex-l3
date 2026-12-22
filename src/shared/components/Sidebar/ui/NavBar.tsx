@@ -3,7 +3,8 @@ import {
   SidebarMenu, SidebarMenuButton, SidebarMenuItem,
 } from '@shared/components/ui/sidebar';
 import type { SidebarSimpleItem } from '@shared/navigation/types';
-import { Link, useLocation } from 'react-router-dom';
+import { useLocation } from 'react-router-dom';
+import { NavigationLink } from './NavigationLink';
 
 function NavBar({ isOpen, routes }: {
   isOpen: boolean;
@@ -24,10 +25,10 @@ function NavBar({ isOpen, routes }: {
               isActive={isActive}
               className="nav-item"
             >
-              <Link to={to} aria-label={title} aria-current={isActive ? 'page' : undefined}>
+              <NavigationLink to={to} aria-label={title} aria-current={isActive ? 'page' : undefined}>
                 {Icon && <Icon className="size-[18px]!" />}
                 {isOpen && <span>{title}</span>}
-              </Link>
+              </NavigationLink>
             </SidebarMenuButton>
           </SidebarMenuItem>
         );
