@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import type { UseQueryResult } from "@tanstack/react-query";
-import { CircleAlert, Inbox, Loader2, RefreshCw } from "lucide-react";
+import { ResultsPending } from "@shared/components/ResultsPending";
+import { CircleAlert, Inbox, RefreshCw } from "lucide-react";
 import { Button } from "@shared/components/ui/button";
 import { Badge } from "@shared/components/ui/badge";
 import type { EnumsUnits } from "@shared/api/hooks/enums/types";
@@ -75,16 +76,7 @@ export function ReadState({
   empty?: boolean;
   children: ReactNode;
 }) {
-  if (query.isPending)
-    return (
-      <div
-        role="status"
-        className="flex min-h-48 items-center justify-center gap-2 text-sm text-muted-foreground"
-      >
-        <Loader2 className="size-5 animate-spin" />
-        Загрузка данных…
-      </div>
-    );
+  if (query.isPending) return <ResultsPending />;
   if (query.isError)
     return (
       <div

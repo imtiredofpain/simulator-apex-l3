@@ -172,7 +172,7 @@ function PackagesList({ rights, inn }: { rights: PackageRights; inn: string }) {
             ) : (
               <ReadState query={query}>
                 {rows.length ? (
-                  <div className="package-results overflow-x-auto">
+                  <div className="package-results results-ready overflow-x-auto">
                     <table className="w-full min-w-[690px] text-left text-sm">
                       <thead className="bg-muted/40 text-xs text-muted-foreground">
                         <tr>

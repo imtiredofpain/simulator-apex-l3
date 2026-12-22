@@ -1,3 +1,4 @@
+import { ResultsPending } from '../ResultsPending';
 import { PageHeading } from '../PageHeading';
 import { Plus } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
@@ -141,17 +142,21 @@ export function EntityList<T>({
       )}
 
       <CardContent className="page-content min-h-64 flex-1 p-0" ref={panelRef}>
-        <SimleTable
-          key={query || 'default'}
-          rows={rows}
-          columns={columns}
-          isLoading={isLoading}
-          hiddenColumns={hiddenColumns}
-          valueSearch={query}
-          renderEmpty={renderEmpty}
-          heightPx={heightPx}
-          footerToolbar={footerToolbar}
-        />
+        {isLoading && !rows.length ? <ResultsPending /> : (
+          <div className="results-ready h-full">
+            <SimleTable
+              key={query || 'default'}
+              rows={rows}
+              columns={columns}
+              isLoading={isLoading}
+              hiddenColumns={hiddenColumns}
+              valueSearch={query}
+              renderEmpty={renderEmpty}
+              heightPx={heightPx}
+              footerToolbar={footerToolbar}
+            />
+          </div>
+        )}
       </CardContent>
     </Card>
   );

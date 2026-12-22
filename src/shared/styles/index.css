@@ -424,6 +424,24 @@
   }
 }
 .apex-nav [data-pending] { color: var(--sidebar-foreground); }
+.results-pending {
+  min-height: 12rem;
+  padding: 8px 20px;
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--card) 48%, transparent);
+}
+.results-pending > div {
+  display: grid;
+  grid-template-columns: 8% 1fr 16%;
+  gap: 7%;
+  align-items: center;
+  height: 46px;
+}
+.results-pending > div > span {
+  height: 8px;
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--muted-foreground) 13%, transparent);
+}
 .apex-nav a.nav-item::after {
   content: "";
   position: absolute;
