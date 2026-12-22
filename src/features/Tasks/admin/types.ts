@@ -49,6 +49,28 @@ export interface AdminJobPackageMetadata {
   [key: string]: unknown;
 }
 
+export const documentGroups = ['All', 'NeedsAttention', 'Failed', 'Active', 'Draft', 'Completed', 'Cancelled'] as const;
+export type JobDocumentGroup = typeof documentGroups[number];
+
+export interface JobDocumentFilter {
+  group: JobDocumentGroup;
+  documentType?: string;
+  statusKey?: string;
+  page: number;
+  size: number;
+}
+
+export interface JobDocumentItem extends AdminJobDocument {
+  group: JobDocumentGroup;
+  statusKey: string;
+  processedAt?: string | null;
+}
+
+export interface JobDocumentsPage {
+  groups: { key: JobDocumentGroup; description: string; count: number }[];
+  items: JobDocumentItem[];
+}
+
 export interface AdminJobDocument {
   id: string;
   documentNumber: string;

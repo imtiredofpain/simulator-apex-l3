@@ -3,6 +3,8 @@ import type {
   AdminJobDetails,
   AdminJobDto,
   AdminJobFilterRequest,
+  JobDocumentFilter,
+  JobDocumentsPage,
   AdminJobId,
   AdminJobStatus,
   AdminJobStatusInfo,
@@ -30,6 +32,7 @@ const E = defineEndpoints('adminJobs');
 
 const list = tag('admin-jobs:list');
 const details = tag('admin-jobs:details');
+const documents = tag('admin-jobs:documents');
 const deleted = tag('admin-jobs:deleted');
 const transitions = tag('admin-jobs:transitions');
 const schedules = tag('admin-jobs:auto-creation');
@@ -39,6 +42,7 @@ const regularDetails = tag('jobs:byId');
 const jobChanged = [
   list,
   details,
+  documents,
   transitions,
   regularList,
   regularDetails,
@@ -55,6 +59,12 @@ export const adminJobsEndpoints = E((e) => ({
     .params<{ id: AdminJobId }>()
     .response<AdminJobDetails>()
     .tag('admin-jobs:details'),
+  documents: e
+    .get('documents', 'v1/admin/jobs/:id/documents')
+    .params<{ id: AdminJobId }>()
+    .query<JobDocumentFilter>()
+    .response<JobDocumentsPage>()
+    .tag('admin-jobs:documents'),
   remove: e
     .delete('remove', 'v1/admin/jobs/:id')
     .params<{ id: AdminJobId }>()

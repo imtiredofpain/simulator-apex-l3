@@ -1,8 +1,11 @@
+import type { ApiPagedEnvelope } from '@shared/api/contracts';
 import { endpoints, http } from '@shared/api/endpoints';
 import type {
   AdminJobDetails,
   AdminJobDto,
   AdminJobFilterRequest,
+  JobDocumentFilter,
+  JobDocumentsPage,
   AdminJobId,
   AdminJobStatus,
   AdminJobStatusInfo,
@@ -31,6 +34,10 @@ export const adminJobsApi = {
     endpoints.adminJobs.list.call<AdminJobDto[]>(http, { query: filter }),
   getById: (id: AdminJobId) =>
     endpoints.adminJobs.byId.call<AdminJobDetails>(http, { params: { id } }),
+  getDocuments: (id: AdminJobId, filter: JobDocumentFilter) =>
+    endpoints.adminJobs.documents.call<JobDocumentsPage, ApiPagedEnvelope<JobDocumentsPage>>(
+      http, { params: { id }, query: filter }
+    ),
   remove: (id: AdminJobId) =>
     endpoints.adminJobs.remove.call<void>(http, { params: { id } }),
   executeAction: (

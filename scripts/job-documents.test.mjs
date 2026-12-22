@@ -1,0 +1,29 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { changeDocumentFilters, readDocumentFilters } from '../src/features/Tasks/models/documentFilters.ts';
+
+test('Восстанавливает фильтры из адреса и не меняет параметры карточки', () => {
+  const initial = new URLSearchParams('tab=documents&source=jobs');
+  const filter = { group: 'Active', documentType: 'SUZ_ORDER', statusKey: 'SendOrder', page: 3, size: 25 };
+  const next = changeDocumentFilters(initial, filter);
+  assert.deepEqual(readDocumentFilters(next), filter);
+  assert.equal(next.get('tab'), 'documents');
+  assert.equal(next.get('source'), 'jobs');
+  assert.equal(initial.has('docPage'), false);
+});
+
+test('Смена группы, типа, статуса или размера страницы возвращает на первую страницу', () => {
+  const params = new URLSearchParams('tab=documents&docPage=8&docGroup=Failed&docType=SUZ_ORDER');
+  for (const patch of [{ group: 'Active' }, { documentType: undefined }, { statusKey: 'Draft' }, { size: 50 }]) {
+    assert.equal(readDocumentFilters(changeDocumentFilters(params, patch)).page, 1);
+  }
+  const reset = changeDocumentFilters(params, { group: 'All', documentType: undefined, statusKey: undefined });
+  assert.equal(reset.toString(), 'tab=documents');
+});
+
+test('Некорректные значения не отправляются как группа, страница или размер', () => {
+  const params = new URLSearchParams('docPage=9999999999&docSize=5000&docGroup=Unknown&docStatus=%20');
+  assert.deepEqual(readDocumentFilters(params), {
+    group: 'All', page: 1, size: 10, documentType: undefined, statusKey: undefined,
+  });
+});

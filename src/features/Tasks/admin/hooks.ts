@@ -1,9 +1,10 @@
-import { useMutation, useQuery } from '@tanstack/react-query';
+import { keepPreviousData, useMutation, useQuery } from '@tanstack/react-query';
 import { endpoints } from '@shared/api/endpoints';
 import { adminJobsApi } from './api';
 import type {
   AdminJobId,
   AdminJobFilterRequest,
+  JobDocumentFilter,
   AdminJobStatus,
   BulkAdminJobIdsRequest,
   BulkForceAdminJobStatusRequest,
@@ -26,6 +27,17 @@ export function useAdminJob(id?: AdminJobId) {
     queryFn: () => adminJobsApi.getById(id as AdminJobId),
     refetchInterval: 4000,
     enabled: id !== undefined,
+  });
+}
+
+export function useAdminJobDocuments(id: AdminJobId, filter: JobDocumentFilter) {
+  return useQuery({
+    queryKey: [...endpoints.adminJobs.documents.__tags, id, filter],
+    queryFn: () => adminJobsApi.getDocuments(id, filter),
+    placeholderData: keepPreviousData,
+    staleTime: 0,
+    refetchInterval: (query) => query.state.error ? false : 4000,
+    retry: false,
   });
 }
 

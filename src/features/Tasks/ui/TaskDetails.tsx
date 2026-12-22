@@ -4,6 +4,7 @@ import type { ReactNode } from "react";
 import { Link, useLocation, useSearchParams } from "react-router-dom";
 import { usePermissions } from "@shared/api/hooks/usePermissions";
 import CodesTab from "./CodesTab";
+import DocumentsTab from "./DocumentsTab";
 import {
   CalendarDays,
   Check,
@@ -40,7 +41,6 @@ import { cn } from "@shared/lib/utils";
 import JobPackGraph from "@features/Packs/graph/JobPackGraph";
 import type {
   AdminJobActionInfo,
-  AdminJobDocument,
   AdminJobDto,
   AdminJobPackageMetadata,
   AdminJobRelatedEntity,
@@ -922,91 +922,6 @@ function PackagingTab({
   );
 }
 
-function documentResult(document: AdminJobDocument) {
-  if (!document.isCompleted)
-    return <Badge variant="secondary">В обработке</Badge>;
-  if (document.isSuccess) return <Badge variant="success">Успешно</Badge>;
-  return <Badge variant="destructive">Ошибка</Badge>;
-}
-
-function DocumentsTab({
-  documents = [],
-}: {
-  documents?: AdminJobDocument[] | null;
-}) {
-  const items = documents ?? [];
-
-  if (items.length === 0) {
-    return (
-      <EmptyState
-        icon={<FileText className="size-6" />}
-        title="Связанных документов нет"
-        description="Для этого задания backend ещё не сформировал ни одного документа."
-      />
-    );
-  }
-
-  return (
-    <div className="grid gap-4 xl:grid-cols-2">
-      {items.map((document) => (
-        <article
-          key={document.id}
-          className="rounded-2xl border border-border/70 bg-card/60 p-4 sm:p-5"
-        >
-          <div className="flex flex-wrap items-start justify-between gap-3">
-            <div className="min-w-0">
-              <Link
-                className="inline-flex max-w-full items-center gap-1 break-all font-semibold underline-offset-4 hover:underline"
-                to={PATHS.reports.byId(document.documentType, document.id)}
-              >
-                {document.documentNumber}
-                <Link2 className="size-3.5 shrink-0" />
-              </Link>
-              <p className="mt-1 text-sm text-muted-foreground">
-                {document.documentDescription || document.documentType}
-              </p>
-            </div>
-            {documentResult(document)}
-          </div>
-
-          <div className="mt-4 flex flex-wrap gap-2">
-            <Badge variant="outline">
-              {document.statusDescription || document.status}
-            </Badge>
-            <Badge variant="secondary">{document.documentType}</Badge>
-          </div>
-
-          <div className="mt-4 grid gap-3 sm:grid-cols-2">
-            <DetailItem
-              label="Создан"
-              value={formatDateTime(document.createdAt)}
-            />
-            <DetailItem
-              label="Изменён"
-              value={formatDateTime(document.modifiedAt)}
-            />
-            <DetailItem
-              label="Повторная попытка"
-              value={formatDateTime(document.retryAt)}
-            />
-            <DetailItem label="ID документа" value={document.id} mono />
-          </div>
-
-          {document.errorMessage && (
-            <Alert variant="destructive" className="mt-4 bg-destructive/5">
-              <CircleAlert className="size-4" />
-              <AlertTitle>Ошибка документа</AlertTitle>
-              <AlertDescription className="break-words">
-                {document.errorMessage}
-              </AlertDescription>
-            </Alert>
-          )}
-        </article>
-      ))}
-    </div>
-  );
-}
-
 function TaskDetails({
   job,
   statusDetails,
@@ -1118,7 +1033,7 @@ function TaskDetails({
         />
       </TabsContent>
       <TabsContent value="documents" tabTitle="Документы" className="mt-2">
-        <DocumentsTab documents={job.documents} />
+        <DocumentsTab key={job.id} jobId={job.id} documents={job.documents} />
       </TabsContent>
       {canViewCodes && (
         <TabsContent value="codes" tabTitle="Коды" className="mt-2 min-w-0">
