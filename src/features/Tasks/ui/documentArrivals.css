@@ -1,0 +1,11 @@
+@keyframes job-document-arrival {
+  from { background-color: color-mix(in srgb, var(--primary) 22%, transparent); translate: 0 -4px; }
+  10%, 40% { background-color: color-mix(in srgb, var(--primary) 12%, transparent); translate: 0 0; }
+  to { background-color: transparent; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .job-document-new {
+    animation: job-document-arrival 3s ease-out;
+  }
+}

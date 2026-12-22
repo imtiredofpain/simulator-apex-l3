@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { newDocumentIds } from '../src/features/Tasks/models/documentArrivals.ts';
 import { changeDocumentFilters, readDocumentFilters } from '../src/features/Tasks/models/documentFilters.ts';
 
 test('Восстанавливает фильтры из адреса и не меняет параметры карточки', () => {
@@ -26,4 +27,19 @@ test('Некорректные значения не отправляются к
   assert.deepEqual(readDocumentFilters(params), {
     group: 'All', page: 1, size: 10, documentType: undefined, statusKey: undefined,
   });
+});
+
+test('Подсвечивает поступившие документы, включая первую запись в пустом списке', () => {
+  const row = { id: '1', createdAt: '2026-12-22T13:00:00Z' };
+  const newer = { id: '2', createdAt: '2026-12-22T13:00:01Z' };
+  assert.deepEqual([...newDocumentIds(undefined, [row])], []);
+  assert.deepEqual([...newDocumentIds([], [row])], ['1']);
+  assert.deepEqual([...newDocumentIds([row], [newer, row, { ...newer, id: '3' }])], ['2', '3']);
+});
+
+test('Обновление статуса или появление старой строки со следующей страницы не считается поступлением', () => {
+  const row = { id: '1', createdAt: '2026-12-22T13:00:00Z' };
+  const older = { id: '2', createdAt: '2026-12-22T12:00:00Z' };
+  assert.equal(newDocumentIds([row], [{ ...row, status: 'Processing' }, older]).size, 0);
+  assert.equal(newDocumentIds([row], []).size, 0);
 });

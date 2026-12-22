@@ -13,6 +13,8 @@ import extractApiError from "@shared/api/extractApiError";
 import { useAdminJobDocuments } from "../admin/hooks";
 import type { AdminJobDto, JobDocumentFilter, JobDocumentGroup, JobDocumentItem } from "../admin/types";
 import { changeDocumentFilters, pageSizes, readDocumentFilters } from "../models/documentFilters";
+import { useDocumentArrivals } from "../hooks/useDocumentArrivals";
+import "./documentArrivals.css";
 import { formatDateTime } from "../models/formatDateTime";
 
 const colors: Record<JobDocumentGroup, string> = {
@@ -27,7 +29,8 @@ const colors: Record<JobDocumentGroup, string> = {
 
 const columns = "grid min-w-0 grid-cols-[minmax(0,1fr)_auto] items-center gap-2 sm:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)_9rem_2rem] lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)_10rem_2rem] lg:gap-3";
 
-function DocumentRow({ item, onStatus, selected }: {
+function DocumentRow({ item, onStatus, selected, isNew }: {
+  isNew: boolean;
   item: JobDocumentItem;
   onStatus: () => void;
   selected: boolean;
@@ -36,13 +39,18 @@ function DocumentRow({ item, onStatus, selected }: {
   const number = item.documentNumber || item.id;
   const status = item.statusDescription || item.status || item.statusKey;
   return (
-    <li className="min-w-0 px-4 py-3 hover:bg-muted/25">
+    <li className={cn("min-w-0 px-4 py-3 hover:bg-muted/25", isNew && "job-document-new")}>
       <div className={cn(columns, "relative")}>
         <div className="col-span-2 min-w-0 pr-10 sm:col-span-1 sm:pr-0">
           <Link className="inline-flex max-w-full items-center gap-1 font-semibold text-primary hover:underline"
             to={PATHS.reports.byId(item.documentType, item.id)}>
             <span className="break-all">{number}</span><ArrowUpRight className="size-3.5 shrink-0" />
           </Link>
+          {isNew && (
+            <span className="ml-2 inline-block rounded bg-primary px-1.5 py-0.5 align-middle text-[11px] font-medium text-primary-foreground">
+              Новый
+            </span>
+          )}
           <div className="mt-0.5 text-xs text-muted-foreground [overflow-wrap:anywhere]">
             {item.documentDescription || item.documentType}
           </div>
@@ -102,6 +110,10 @@ export default function DocumentsTab({ jobId, documents }: {
   const waiting = query.isPending || query.isPlaceholderData;
   const groups = query.data?.data.groups ?? [];
   const active = groups.find((entry) => entry.key === "Active");
+  const added = useDocumentArrivals(
+    JSON.stringify(filter),
+    page === 1 && query.isFetchedAfterMount && !waiting ? query.data?.data.items : undefined,
+  );
   const items = waiting ? [] : query.data?.data.items ?? [];
   const pagination = waiting ? undefined : query.data?.pagination;
   const types = useMemo(() => {
@@ -168,6 +180,7 @@ export default function DocumentsTab({ jobId, documents }: {
           </Button>
         </div>
       </div>
+      <span className="sr-only" role="status">{added.size > 0 && `Новых документов — ${added.size}`}</span>
       {query.isError && (
         <div role="alert" className="border-t bg-destructive/5 p-4 text-destructive [overflow-wrap:anywhere]">
           Не удалось {query.data ? "обновить" : "загрузить"} документы. {extractApiError(query.error).message}
@@ -184,7 +197,7 @@ export default function DocumentsTab({ jobId, documents }: {
           </div>
           <ul className="divide-y border-t sm:border-0">
             {items.map((item) => (
-              <DocumentRow key={item.id} item={item} selected={statusKey === item.statusKey}
+              <DocumentRow key={item.id} item={item} isNew={added.has(item.id)} selected={statusKey === item.statusKey}
                 onStatus={() => change({ statusKey: statusKey === item.statusKey ? undefined : item.statusKey })} />
             ))}
           </ul>
