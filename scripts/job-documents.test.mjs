@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { newDocumentIds } from '../src/features/Tasks/models/documentArrivals.ts';
+import { retryDisabledReason } from '../src/features/Tasks/models/documentRetry.ts';
 import { changeDocumentFilters, readDocumentFilters } from '../src/features/Tasks/models/documentFilters.ts';
 
 test('Восстанавливает фильтры из адреса и не меняет параметры карточки', () => {
@@ -27,6 +28,21 @@ test('Некорректные значения не отправляются к
   assert.deepEqual(readDocumentFilters(params), {
     group: 'All', page: 1, size: 10, documentType: undefined, statusKey: undefined,
   });
+});
+
+test('Можно снять задержку одного документа или повторить обработку после ошибки', () => {
+  const scheduled = { group: 'Active', retryAt: '2027-01-05T05:10:00Z', isSuccess: false };
+  assert.equal(retryDisabledReason(scheduled), null);
+  assert.ok(retryDisabledReason({ ...scheduled, retryAt: null }));
+  for (const group of ['Failed', 'NeedsAttention']) {
+    assert.equal(retryDisabledReason({ group, isSuccess: false }), null);
+  }
+});
+
+test('Черновик, отменённый и успешно завершённый документ нельзя запустить случайно', () => {
+  for (const group of ['Draft', 'Cancelled', 'Completed']) {
+    assert.ok(retryDisabledReason({ group, isSuccess: group === 'Completed', retryAt: '2027-01-05T05:10:00Z' }));
+  }
 });
 
 test('Подсвечивает поступившие документы, включая первую запись в пустом списке', () => {

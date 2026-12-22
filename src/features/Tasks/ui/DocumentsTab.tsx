@@ -15,6 +15,7 @@ import type { AdminJobDto, JobDocumentFilter, JobDocumentGroup, JobDocumentItem 
 import { changeDocumentFilters, pageSizes, readDocumentFilters } from "../models/documentFilters";
 import { useDocumentArrivals } from "../hooks/useDocumentArrivals";
 import "./documentArrivals.css";
+import RetryDocumentButton from "./RetryDocumentButton";
 import { formatDateTime } from "../models/formatDateTime";
 
 const colors: Record<JobDocumentGroup, string> = {
@@ -27,10 +28,11 @@ const colors: Record<JobDocumentGroup, string> = {
   Cancelled: "bg-zinc-500",
 };
 
-const columns = "grid min-w-0 grid-cols-[minmax(0,1fr)_auto] items-center gap-2 sm:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)_9rem_2rem] lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)_10rem_2rem] lg:gap-3";
+const columns = "grid min-w-0 grid-cols-[minmax(0,1fr)_auto] items-center gap-2 sm:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)_9rem_2rem_2rem] lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)_10rem_7rem_2rem] lg:gap-3";
 
-function DocumentRow({ item, onStatus, selected, isNew }: {
+function DocumentRow({ item, jobId, onStatus, selected, isNew }: {
   isNew: boolean;
+  jobId: number;
   item: JobDocumentItem;
   onStatus: () => void;
   selected: boolean;
@@ -68,6 +70,7 @@ function DocumentRow({ item, onStatus, selected, isNew }: {
         <div className="text-xs tabular-nums text-muted-foreground sm:text-sm">
           <span className="sm:hidden">Создан </span>{formatDateTime(item.createdAt)}
         </div>
+        <RetryDocumentButton item={item} jobId={jobId} />
         <Button type="button" variant="ghost" size="icon-sm"
           className="absolute right-0 top-0 sm:static" onClick={() => setOpen(!open)}
           aria-expanded={open} aria-label={`Подробности документа ${number}`}>
@@ -197,7 +200,7 @@ export default function DocumentsTab({ jobId, documents }: {
           </div>
           <ul className="divide-y border-t sm:border-0">
             {items.map((item) => (
-              <DocumentRow key={item.id} item={item} isNew={added.has(item.id)} selected={statusKey === item.statusKey}
+              <DocumentRow key={item.id} jobId={jobId} item={item} isNew={added.has(item.id)} selected={statusKey === item.statusKey}
                 onStatus={() => change({ statusKey: statusKey === item.statusKey ? undefined : item.statusKey })} />
             ))}
           </ul>
