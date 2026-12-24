@@ -22,11 +22,11 @@ export default function AppSettingsPage() {
   return deadline ? <Settings /> : <AdminAccessGate><Settings /></AdminAccessGate>;
 }
 
-const api = endpoints.appSettings.list;
 const icons = { workers: Activity, production: Factory, access: ShieldCheck, logs: Files, server: Server, other: Layers };
 const order = Object.keys(categories) as Category[];
 
 function Settings() {
+  const api = endpoints.appSettings.list;
   const query = useQuery({
     queryKey: api.__tags,
     queryFn: async ({ signal }) => {
@@ -35,6 +35,8 @@ function Settings() {
       return result.data.data;
     },
     gcTime: 0,
+    refetchOnMount: "always",
+    networkMode: "always",
     retry: false,
     refetchOnWindowFocus: false,
   });
