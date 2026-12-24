@@ -14,6 +14,7 @@ import {
   Activity,
   Boxes,
   CircleAlert,
+  ChevronDown,
   FileText,
   ChartPie,
   CircleCheck,
@@ -28,11 +29,11 @@ import {
 } from "lucide-react";
 import extractApiError from "@shared/api/extractApiError";
 import { useDashboardPacks, useQueryDashboard } from "../hooks/useQueryDashboard";
+import { dashboardServices, type DashboardServiceItem } from "../services";
 import type {
   DashboardBufferServiceDto,
   DashboardDocumentServiceDto,
   DashboardDocumentsDto,
-  DashboardDto,
   DashboardJobServiceDto,
   DashboardJobsDto,
   DashboardMetricWindowDto,
@@ -90,17 +91,6 @@ function formatDuration(value: number | null) {
 
 function formatLabel(value: string) {
   return documentTypeLabels[value] ?? value.replaceAll("_", " ");
-}
-
-function getHealthVariant(health: DashboardServiceHealthDto) {
-  if (!health.isRunning || health.isStalled) return "destructive" as const;
-  return "success" as const;
-}
-
-function getHealthLabel(health: DashboardServiceHealthDto) {
-  if (!health.isRunning) return "Остановлен";
-  if (health.isStalled) return "Завис";
-  return "В работе";
 }
 
 function mapEntries(values: Record<string, number>) {
@@ -285,35 +275,85 @@ function Totals({ items }: { items: Array<[string, number]> }) {
   );
 }
 
-function ServicesOverview({ dashboard }: { dashboard: DashboardDto }) {
-  const { jobService, documentService, bufferService } = dashboard.backgroundServices;
-  const services = [
-    { ...jobService, icon: ClipboardList, label: "Задания" },
-    { ...documentService, icon: FileText, label: "Документы" },
-    { ...bufferService, icon: Boxes, label: "Буфер кодов", isProgressStalled: false },
+function WorkerDetails({ item }: { item: DashboardServiceItem }) {
+  const { metrics } = item;
+  if (!metrics) return null;
+  const time = (value: string | null) => value ? formatDateTime(value) : "—";
+  const duration = metrics.lastDurationMs;
+  const rows = [
+    ["Последний сигнал", time(metrics.lastHeartbeat)],
+    ["Начало последнего запуска", time(metrics.lastStartedAt)],
+    ["Последний успех", time(metrics.lastSuccessAt)],
+    ["Следующий запуск", time(metrics.nextRunAt)],
+    ["Длительность завершённого запуска", duration == null ? "—" : duration < 1000
+      ? `${formatInteger(duration)} мс` : formatDuration(duration / 1000)],
+    [metrics.isExecuting ? "Обработано сейчас" : "За последний запуск", formatInteger(metrics.processed)],
+    ["Обработано с запуска службы", formatInteger(metrics.totalProcessed)],
+    ["Ошибок подряд", formatInteger(metrics.consecutiveErrors)],
   ];
   return (
-    <section className="app-surface flex min-w-0 flex-col p-5 sm:p-6">
-      <PanelTitle icon={Activity}>Фоновые сервисы</PanelTitle>
-      <ul className="mt-3 flex flex-1 flex-col divide-y">
-        {services.map(({ health, isProgressStalled, icon: Icon, label }) => {
-          const status = health.isRunning && !health.isStalled && isProgressStalled
-            ? "Нет прогресса" : getHealthLabel(health);
-          return (
-            <li key={label} className="flex flex-1 flex-wrap items-center justify-between gap-2 py-4">
-              <div className="flex min-w-0 items-center gap-3">
-                <Icon className="size-5 shrink-0 text-muted-foreground" />
-                <div className="min-w-0">
-                  <p className="text-sm font-medium">{label}</p>
-                  <p className="mt-1 break-all font-mono text-xs text-muted-foreground">{health.serviceName}</p>
-                </div>
-              </div>
-              <span className={`inline-flex items-center gap-2 text-xs font-medium ${isProgressStalled || health.isStalled || !health.isRunning ? "text-destructive" : "text-primary"}`}>
-                <span className="size-1.5 rounded-full bg-current" />{status}
-              </span>
-            </li>
-          );
-        })}
+    <div className="mt-3 rounded-lg bg-muted/40 p-3 text-xs">
+      <dl className="space-y-2">
+        {rows.map(([name, value]) => (
+          <div className="flex flex-wrap justify-between gap-x-3 gap-y-1" key={name}>
+            <dt className="text-muted-foreground">{name}</dt>
+            <dd className="font-medium tabular-nums">{value}</dd>
+          </div>
+        ))}
+      </dl>
+      {metrics.lastError && (
+        <div className="mt-3 space-y-1 border-t pt-2">
+          <p className="text-muted-foreground">Последняя ошибка · {time(metrics.lastErrorAt)}</p>
+          <p className={metrics.consecutiveErrors ? "break-words text-destructive" : "break-words"}>{metrics.lastError}</p>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function ServiceRow({ item, detailed }: { item: DashboardServiceItem; detailed: boolean }) {
+  const { label, serviceName, variant, status } = item;
+  const heading = (
+    <div className="flex min-w-0 flex-1 flex-wrap items-center justify-between gap-2">
+      <div className="min-w-0 flex-1">
+        <p className="break-words text-sm font-medium" title={serviceName}>{label}</p>
+        {detailed && <p className="mt-1 break-all font-mono text-xs text-muted-foreground">{serviceName}</p>}
+      </div>
+      <Badge variant={variant}>{status}</Badge>
+    </div>
+  );
+  return (
+    <li className={detailed ? "min-w-0 border-b py-3" : "py-2.5"}>
+      {detailed && item.metrics ? (
+        <details className="group">
+          <summary className="flex cursor-pointer list-none items-center gap-2 rounded focus-visible:ring-2 focus-visible:ring-ring">
+            {heading}
+            <ChevronDown className="size-4 shrink-0 text-muted-foreground group-open:rotate-180" />
+          </summary>
+          <WorkerDetails item={item} />
+        </details>
+      ) : heading}
+    </li>
+  );
+}
+
+function ServicesOverview({ items, detailed = false }: { items: DashboardServiceItem[]; detailed?: boolean }) {
+  return (
+    <section className={`app-surface min-w-0 p-5 sm:p-6 ${detailed ? "xl:col-span-3" : ""}`}>
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <PanelTitle icon={Activity}>Фоновые сервисы</PanelTitle>
+        <span className="text-xs text-muted-foreground">Всего {items.length}</span>
+      </div>
+      {detailed && items.some(item => item.metrics) && (
+        <p className="mt-2 text-sm text-muted-foreground">
+          Раскройте сервис, чтобы посмотреть время запусков, объём работы и последнюю ошибку.
+          Время указано в вашем часовом поясе. Прочерк означает, что данных пока нет.
+        </p>
+      )}
+      <ul className={detailed
+        ? "mt-3 grid items-start gap-x-6 xl:grid-cols-2"
+        : "mt-3 max-h-80 divide-y overflow-y-auto pr-2"}>
+        {items.map(item => <ServiceRow key={item.serviceName} item={item} detailed={detailed} />)}
       </ul>
     </section>
   );
@@ -391,42 +431,30 @@ function ProcessingTimeCard({
 }
 
 function ServiceCard({
-  name,
+  item,
   health,
-  operationalIssue = false,
-  operationalIssueLabel,
   children,
 }: {
-  name: string;
+  item: DashboardServiceItem;
   health: DashboardServiceHealthDto;
-  operationalIssue?: boolean;
-  operationalIssueLabel?: string;
   children: ReactNode;
 }) {
-  const hasIssue =
-    !health.isRunning || health.isStalled || operationalIssue;
+  const border = item.variant === "destructive" ? "border-t-destructive/70"
+    : item.variant === "success" ? "border-t-emerald-500/60" : "border-t-muted";
 
   return (
-    <Card
-      className={`overflow-hidden border-border bg-card ${
-        hasIssue ? "border-t-destructive/70" : "border-t-emerald-500/60"
-      } border-t-2`}
-    >
+    <Card className={`overflow-hidden border-border border-t-2 bg-card ${border}`}>
       <CardHeader className="gap-4 border-b border-border/50 p-5">
         <div className="min-w-0 space-y-2">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <CardTitle className="flex items-center gap-2 text-base">
-              <Radio className="size-4 text-primary" />{name}
+              <Radio className="size-4 text-primary" />{item.label}
             </CardTitle>
-            <Badge variant={hasIssue ? "destructive" : getHealthVariant(health)}>
-              {operationalIssue && health.isRunning && !health.isStalled
-                ? operationalIssueLabel
-                : getHealthLabel(health)}
-            </Badge>
+            <Badge variant={item.variant}>{item.status}</Badge>
           </div>
           <p className="break-all font-mono text-xs text-muted-foreground">{health.serviceName}</p>
           <CardDescription className="text-xs">
-            Последний сигнал · {formatDateTime(health.lastHeartbeat)}
+            Последний сигнал · {health.isRunning ? formatDateTime(health.lastHeartbeat) : "—"}
           </CardDescription>
         </div>
         <div className="grid grid-cols-2 gap-3 rounded-xl bg-muted/25 p-3 text-sm">
@@ -434,14 +462,14 @@ function ServiceCard({
             <p className="technical-label text-muted-foreground">
               Время работы
             </p>
-            <p className="font-semibold">{health.uptime}</p>
+            <p className="font-semibold">{health.isRunning ? health.uptime : "—"}</p>
           </div>
           <div>
             <p className="technical-label text-muted-foreground">
               Задержка сигнала
             </p>
             <p className="font-semibold">
-              {formatDecimal(health.secondsSinceLastHeartbeat)} сек
+              {health.isRunning ? `${formatDecimal(health.secondsSinceLastHeartbeat)} сек` : "—"}
             </p>
           </div>
         </div>
@@ -490,16 +518,11 @@ function ServiceProgressCard({
   );
 }
 
-function JobServiceCard({ service }: { service: DashboardJobServiceDto }) {
+function JobServiceCard({ service, item }: { service: DashboardJobServiceDto; item: DashboardServiceItem }) {
   const activeJobs = Object.entries(service.activeJobs);
 
   return (
-    <ServiceCard
-      name="Задания"
-      health={service.health}
-      operationalIssue={service.isProgressStalled}
-      operationalIssueLabel="Нет прогресса"
-    >
+    <ServiceCard item={item} health={service.health}>
       <ServiceProgressCard
         lastProgressAt={service.lastProgressAt}
         secondsSinceLastProgress={service.secondsSinceLastProgress}
@@ -538,18 +561,15 @@ function JobServiceCard({ service }: { service: DashboardJobServiceDto }) {
 
 function DocumentServiceCard({
   service,
+  item,
 }: {
   service: DashboardDocumentServiceDto;
+  item: DashboardServiceItem;
 }) {
   const activeDocuments = Object.entries(service.activeDocuments);
 
   return (
-    <ServiceCard
-      name="Документы"
-      health={service.health}
-      operationalIssue={service.isProgressStalled}
-      operationalIssueLabel="Нет прогресса"
-    >
+    <ServiceCard item={item} health={service.health}>
       <ServiceProgressCard
         lastProgressAt={service.lastProgressAt}
         secondsSinceLastProgress={service.secondsSinceLastProgress}
@@ -605,11 +625,13 @@ function DocumentServiceCard({
 
 function BufferServiceCard({
   service,
+  item,
 }: {
   service: DashboardBufferServiceDto;
+  item: DashboardServiceItem;
 }) {
   return (
-    <ServiceCard name="Буфер кодов" health={service.health}>
+    <ServiceCard item={item} health={service.health}>
       <div className="flex items-center justify-between rounded-lg border border-border/60 p-3">
         <div>
           <p className="text-sm font-medium">Буферизация</p>
@@ -946,22 +968,26 @@ export function SystemDashboard() {
   const { counts, estimate } = packs;
   const packValue = counts ? formatInteger(counts.total) : estimate != null ? "≈ " + formatInteger(estimate) : "—";
   const { jobService, documentService, bufferService, recentErrors } = backgroundServices;
-  const services = [jobService, documentService, bufferService];
-  const healthyServices = services.filter((service) =>
-    service.health.isRunning && !service.health.isStalled &&
-    !("isProgressStalled" in service && service.isProgressStalled),
-  ).length;
-  const healthy = healthyServices === services.length;
+  const services = dashboardServices(backgroundServices);
+  const complete = Boolean(backgroundServices.workers?.length);
+  const healthy = services.issues === 0;
+  const enabled = services.items.length - services.disabled;
 
   return (
     <section className="page-frame mx-auto flex max-w-[1680px] flex-col gap-6 pb-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
           <h1 className="page-heading">Обзор системы</h1>
-          <span className={`flex items-center gap-1.5 text-[13px] ${healthy ? "text-primary" : "text-destructive"}`}>
-            {healthy ? <CircleCheck size={16} /> : <CircleAlert size={16} />}
-            {healthy ? "Все сервисы работают" : "Требуется внимание"}
-          </span>
+          {!healthy ? (
+            <span className="flex items-center gap-1.5 text-[13px] text-destructive">
+              <CircleAlert size={16} />Требуют внимания · {services.issues}
+            </span>
+          ) : complete && (
+            <span className="flex items-center gap-1.5 text-[13px] text-primary">
+              <CircleCheck size={16} />Все включённые сервисы запущены
+            </span>
+          )}
+          {!complete && <span className="text-sm text-muted-foreground">Для полного списка сервисов обновите API</span>}
         </div>
         <div className="flex flex-wrap items-center gap-3">
           <span className={isError ? "text-xs text-destructive" : "text-xs text-muted-foreground"}>
@@ -983,8 +1009,8 @@ export function SystemDashboard() {
           {counts ? "Снимок на " + formatDateTime(counts.countedAtUtc)
             : packs.loading ? "Получение оценки…" : estimate != null ? "Оценка PostgreSQL" : "Нет оценки"}
         </Metric>
-        <Metric label="Сервисы" icon={Activity} value={`${healthyServices} / ${services.length}`}>
-          Ошибок в журнале {formatInteger(recentErrors.length)}
+        <Metric label="Сервисы" icon={Activity} value={`${services.running} / ${enabled}`}>
+          В норме из включённых · В списке {services.items.length}
         </Metric>
       </dl>
 
@@ -1001,7 +1027,7 @@ export function SystemDashboard() {
         <TabsContent value="summary">
           <div className="grid gap-4 xl:grid-cols-[1.25fr_1fr]">
             <DocumentChart documents={documents} />
-            <ServicesOverview dashboard={dashboard} />
+            <ServicesOverview items={services.items} />
             <section className="app-surface min-w-0 space-y-5 p-5 sm:p-6">
               <PanelTitle icon={ClipboardList}>Задания по статусам</PanelTitle>
               <DistributionList values={jobs.byStatus} total={jobs.total} />
@@ -1042,9 +1068,10 @@ export function SystemDashboard() {
           <DocumentQueueCard documents={documents} />
         </TabsContent>
         <TabsContent value="services" tabTitle="Сервисы" className="grid items-start gap-4 xl:grid-cols-3">
-          <JobServiceCard service={jobService} />
-          <DocumentServiceCard service={documentService} />
-          <BufferServiceCard service={bufferService} />
+          <ServicesOverview items={services.items} detailed />
+          <JobServiceCard service={jobService} item={services.job} />
+          <DocumentServiceCard service={documentService} item={services.document} />
+          <BufferServiceCard service={bufferService} item={services.buffer} />
         </TabsContent>
         <TabsContent value="errors" tabTitle="Ошибки" className="app-surface p-5">
           <PanelTitle icon={CircleAlert}>Последние ошибки</PanelTitle>

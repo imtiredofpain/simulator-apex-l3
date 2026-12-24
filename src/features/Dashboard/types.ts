@@ -111,7 +111,30 @@ export interface DashboardBufferServiceDto {
   ordersCreated: DashboardMetricWindowDto;
 }
 
+export interface DashboardWorkerMetricsDto {
+  isExecuting: boolean;
+  isStalled: boolean;
+  lastHeartbeat: string | null;
+  lastStartedAt: string | null;
+  lastSuccessAt: string | null;
+  nextRunAt: string | null;
+  lastDurationMs: number | null;
+  lastErrorAt: string | null;
+  lastError: string | null;
+  consecutiveErrors: number;
+  processed: number;
+  totalProcessed: number;
+}
+
+export interface DashboardWorkerDto {
+  metrics?: DashboardWorkerMetricsDto | null;
+  serviceName: string;
+  displayName: string;
+  state: 'NotStarted' | 'Running' | 'Stopped' | 'Faulted' | 'Disabled' | 'Unscheduled';
+}
+
 export interface DashboardBackgroundServicesDto {
+  workers?: DashboardWorkerDto[];
   jobService: DashboardJobServiceDto;
   documentService: DashboardDocumentServiceDto;
   bufferService: DashboardBufferServiceDto;
